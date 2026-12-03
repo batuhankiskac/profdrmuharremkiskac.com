@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import {
   allowedImageSrc,
   citationParts,
+  cleanCitation,
   EXTERNAL_LINK,
   sitePath,
 } from "@/lib/markdown-media";
@@ -32,6 +33,10 @@ interface ContentDetailProps {
   schema?: object;
   markdown: string;
   citations?: string[];
+  // Contextual internal links shown under the article (related articles).
+  related?: { href: string; title: string }[];
+  // Shows an appointment/contact call to action linking to /iletisim.
+  contactCta?: boolean;
 }
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -49,6 +54,8 @@ export default function ContentDetail({
   schema,
   markdown,
   citations = [],
+  related = [],
+  contactCta = false,
 }: ContentDetailProps) {
   const updated =
     date && updatedAt && updatedAt.slice(0, 10) !== date.slice(0, 10)
@@ -194,7 +201,7 @@ export default function ContentDetail({
                     data-reveal
                     style={{ "--i": index % 4 } as CSSProperties}
                   >
-                    {citationParts(citation).map((part, partIndex) =>
+                    {citationParts(cleanCitation(citation)).map((part, partIndex) =>
                       EXTERNAL_LINK.test(part) ? (
                         <ExternalLink key={`${part}-${partIndex}`} href={part}>
                           {part}
@@ -207,6 +214,29 @@ export default function ContentDetail({
                 ))}
               </ol>
             </section>
+          )}
+
+          {related.length > 0 && (
+            <nav className={styles.related} aria-labelledby="related-articles">
+              <h2 id="related-articles" className={styles.citationsTitle}>
+                İlgili Makaleler
+              </h2>
+              <ul className={styles.relatedList}>
+                {related.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href}>{item.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          {contactCta && (
+            <p className={styles.contactCta}>
+              Bu konudaki sorularınız için{" "}
+              <Link href="/iletisim">iletişim sayfasından</Link> randevu
+              alabilirsiniz.
+            </p>
           )}
 
           <footer className={styles.footer}>

@@ -26,7 +26,7 @@ export default function ArticleCard({ article, index = 0 }: ArticleCardProps) {
       style={{ "--i": index % 3 } as CSSProperties}
     >
       <Link
-        href={`/makaleler/${article.id}`}
+        href={`/makaleler/${article.slug || article.id}`}
         className={styles.link}
         aria-label={`${article.title} makalesini oku`}
       >

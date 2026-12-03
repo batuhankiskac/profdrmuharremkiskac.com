@@ -45,6 +45,8 @@ const firebaseStoragePathname = storageBucket
   : "/v0/b/**";
 
 const nextConfig: NextConfig = {
+  // Sunucu teknolojisini "x-powered-by" başlığıyla duyurmaz.
+  poweredByHeader: false,
   // Üst dizindeki lockfile'ın Turbopack kökünü yanlış seçmesini önler.
   turbopack: {
     root: path.resolve(__dirname),

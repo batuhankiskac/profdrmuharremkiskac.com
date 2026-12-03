@@ -1,5 +1,8 @@
-// URL sonundaki noktalama işaretleri bağlantıya dahil edilmez.
-const URL_PATTERN = /(https?:\/\/[^\s]*[^\s.,;:!?)\]}'"])/g;
+// URL sonundaki noktalama işaretleri bağlantıya dahil edilmez. Dengeli parantez
+// grupları (ör. wiki/Foo_(bar)) URL'nin parçası sayılır; dengesiz kapanış
+// parantezi ise cümleye aittir: "(bkz. https://x.com/a)".
+const URL_PATTERN =
+  /(https?:\/\/(?:[^\s()]|\([^\s()]*\))*(?:[^\s.,;:!?)\]}'"(]|\([^\s()]*\)))/g;
 
 export const EXTERNAL_LINK = /^https?:\/\//i;
 
@@ -38,6 +41,18 @@ export function allowedImageSrc(src: string | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+// Kaynakça satırları liste içinde (<ol>) gösterilir: baştaki "1." numarası ve
+// markdown vurguları (**Yazar**, *Başlık*) ham metin olarak görünmesin.
+// URL'lere dokunulmaz; boşluklar korunur.
+export function cleanCitation(value: string): string {
+  return value
+    .replace(/^\s*\d+[.)]\s+/, "")
+    .replace(/^\s*[-*+]\s+/, "")
+    .replace(/(?<![\p{L}\p{N}*_\\/])(\*\*|__)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2")
+    .replace(/(?<![\p{L}\p{N}*_\\/])([*_])(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}*_])/gu, "$2")
+    .trim();
 }
 
 export function citationParts(value: string): string[] {

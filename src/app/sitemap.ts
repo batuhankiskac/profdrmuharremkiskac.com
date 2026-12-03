@@ -43,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes.map((path) => ({ url: `${SITE_URL}${path}` })),
     ...(videos.length > 0 ? [{ url: `${SITE_URL}/videolar` }] : []),
     ...articles.map((article) => ({
-      url: `${SITE_URL}/makaleler/${article.id}`,
+      url: `${SITE_URL}/makaleler/${article.slug || article.id}`,
       lastModified: article.updatedAt ?? article.createdAt ?? undefined,
     })),
     ...services.map((service) => ({

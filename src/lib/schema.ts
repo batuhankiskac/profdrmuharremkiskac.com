@@ -11,6 +11,20 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const IMAGE = `${SITE_URL}/images/profile.jpg`;
 
+export const OPENING_HOURS = {
+  "@type": "OpeningHoursSpecification",
+  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  opens: "09:00",
+  closes: "18:00",
+};
+
+const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  [
+    contactData.addressParts.streetAddress,
+    `${contactData.addressParts.postalCode} ${contactData.addressParts.addressLocality}/${contactData.addressParts.addressRegion}`,
+  ].join(", "),
+)}`;
+
 // Hekimin doğrulanmış dış profilleri (varlık eşleştirmesi için).
 const SAME_AS = [
   contactData.social.instagram,
@@ -51,6 +65,10 @@ export const siteSchema = {
         ...contactData.addressParts,
       },
       areaServed: { "@type": "City", name: contactData.addressParts.addressRegion },
+      // Muayenehane saatleri (kardeş sitelerde görünen "Pazartesi - Cumartesi:
+      // 09:00 - 18:00" ile aynı muayenehane) ve harita bağlantısı.
+      openingHoursSpecification: OPENING_HOURS,
+      hasMap: MAP_URL,
       // Yalnız schema.org MedicalSpecialty listesindeki değerler geçerlidir;
       // "InternalMedicine" bu listede yok.
       medicalSpecialty: ["Endocrine", "PrimaryCare"],
