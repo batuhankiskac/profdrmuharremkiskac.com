@@ -90,6 +90,7 @@ type DetailSchemaOptions = {
   imageUrl: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  publishedAt?: string | null;
   citations?: string[];
 };
 
@@ -103,10 +104,12 @@ export function detailSchema({
   imageUrl,
   createdAt,
   updatedAt,
+  publishedAt,
   citations = [],
 }: DetailSchemaOptions) {
   const url = `${SITE_URL}${path}`;
   const modified = updatedAt ?? createdAt;
+  const published = publishedAt ?? createdAt;
   const section =
     kind === "article"
       ? { name: "Makaleler", path: "/makaleler" }
@@ -141,7 +144,7 @@ export function detailSchema({
       publisher: { "@id": CLINIC_ID },
       inLanguage: "tr-TR",
       ...(imageUrl ? { image: imageUrl } : {}),
-      ...(createdAt ? { datePublished: createdAt } : {}),
+      ...(published ? { datePublished: published } : {}),
       ...(modified ? { dateModified: modified } : {}),
       ...(citations.length > 0 ? { citation: citations } : {}),
     });
