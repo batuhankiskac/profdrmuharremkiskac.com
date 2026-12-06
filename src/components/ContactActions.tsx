@@ -1,9 +1,12 @@
 import contactData from "@/data/contact.json";
+import { whatsappHref } from "@/lib/contact-links";
 import styles from "./ContactActions.module.css";
 
 interface ContactActionsProps {
   compact?: boolean;
   inverted?: boolean;
+  // WhatsApp mesajına eklenen konu (ör. hizmet adı).
+  topic?: string;
 }
 
 // Tıklama takibi bağlantının href'ine göre yapılır (ContactClickTracker);
@@ -11,6 +14,7 @@ interface ContactActionsProps {
 export default function ContactActions({
   compact = false,
   inverted = false,
+  topic,
 }: ContactActionsProps) {
   const wrapperClass = [
     styles.wrapper,
@@ -67,7 +71,7 @@ export default function ContactActions({
         </svg>
       </a>
       <a
-        href={`https://wa.me/${contactData.whatsapp}`}
+        href={whatsappHref(topic)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp üzerinden yaz (yeni sekmede açılır)"

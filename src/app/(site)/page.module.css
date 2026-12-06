@@ -51,6 +51,20 @@
   --btn-px: 2rem;
 }
 
+.textCta {
+  composes: link from "../../styles/button.module.css";
+  align-self: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+}
+
+.ctaNote {
+  margin-top: -0.5rem;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--color-text-light);
+}
+
 /* Üç dönüm noktası: ince çizgilerle ayrılmış, yıl büyük, etiket kısa. */
 .focusAreas {
   list-style: none;
@@ -243,7 +257,38 @@
   --btn-px: 2rem;
 }
 
-/* ---------- Mobil: görsel metnin altına, 4/5 ve en fazla 70svh ---------- */
+/* ---------- Mobil: metin ve arama düğmeleri önce, görsel altta ---------- */
+@media (max-width: 899px) {
+  .hero {
+    padding-block: 1.25rem 2.5rem;
+  }
+
+  .heroGrid {
+    gap: 1.75rem;
+  }
+
+  .heroText {
+    gap: 0.9rem;
+  }
+
+  /* Telefon ve WhatsApp düğmeleri tam genişlikte, ilk ekranda görünür. */
+  .ctas {
+    gap: 0.6rem;
+  }
+
+  .primaryCta,
+  .ghostCta {
+    --btn-py: 0.85rem;
+    --btn-px: 1.25rem;
+    flex: 1 1 100%;
+  }
+
+  .frame {
+    max-height: 48svh;
+  }
+}
+
+/* ---------- Geniş ekran ---------- */
 @media (min-width: 640px) {
   .focusAreas {
     display: grid;

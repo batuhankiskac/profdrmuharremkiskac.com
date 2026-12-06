@@ -350,12 +350,24 @@
   text-underline-offset: 0.2em;
 }
 
-.contactCta {
-  margin-top: 2rem;
+.contactRow {
+  margin-top: 1.25rem;
 }
 
-.contactCta a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.contactBlock {
+  display: grid;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.contactBlock .citationsTitle {
+  margin: 0;
+}
+
+.contactBlock p {
+  color: var(--color-text-light);
 }
