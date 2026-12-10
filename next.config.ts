@@ -77,6 +77,9 @@ const nextConfig: NextConfig = {
   // www alan adı ikinci bir kopya site olarak dizine girmesin.
   async redirects() {
     return [
+      // Search Console 404: eski site/dil adresleri ilgili sayfaya taşınır.
+      { source: "/Metabolik-Sendrom", destination: "/makaleler/metabolik-saglik-rehberi-ile-dengeli-yasam", permanent: true },
+      { source: "/:old(Tansiyon-.*)", destination: "/hizmetler/wzYLJfiuz3WLHKyJG9UP", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.profdrmuharremkiskac.com" }],
