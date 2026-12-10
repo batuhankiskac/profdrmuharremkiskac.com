@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
-import { resolveServiceParam, servicePath } from "@/lib/content";
+import {
+  articlePath,
+  getArticles,
+  getServices,
+  resolveServiceParam,
+  servicePath,
+} from "@/lib/content";
+import { articlesForService } from "@/lib/service-match";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
 import { excerpt } from "@/lib/text";
@@ -43,6 +50,9 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
   const { service } = resolved;
   const path = servicePath(service);
+  const related = articlesForService(service, await getArticles(), await getServices()).map(
+    (article) => ({ href: articlePath(article), title: article.title }),
+  );
 
   return (
     <ContentDetail
@@ -63,6 +73,8 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         updatedAt: service.updatedAt,
       })}
       markdown={service.description}
+      related={related}
+      relatedTitle="Bu konudaki makaleler"
     />
   );
 }

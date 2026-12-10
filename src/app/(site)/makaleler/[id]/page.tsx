@@ -6,8 +6,11 @@ import {
   articlePath,
   getArticle,
   getArticles,
+  getServices,
   resolveArticleParam,
+  servicePath,
 } from "@/lib/content";
+import { serviceForTopic } from "@/lib/service-match";
 import { relatedArticles } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
@@ -53,6 +56,8 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const article = await getArticle(resolved.id);
   if (!article) notFound();
   const path = articlePath(resolved);
+  const matched = serviceForTopic(article, await getServices());
+  const service = matched ? { href: servicePath(matched), title: matched.title } : null;
   const related = relatedArticles(article, await getArticles()).map((item) => ({
     href: articlePath(item),
     title: item.title,
@@ -83,6 +88,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       markdown={article.content}
       citations={article.citations}
       related={related}
+      service={service}
     />
   );
 }

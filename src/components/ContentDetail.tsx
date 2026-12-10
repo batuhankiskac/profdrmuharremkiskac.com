@@ -37,6 +37,11 @@ interface ContentDetailProps {
   citations?: string[];
   // Contextual internal links shown under the article (related articles).
   related?: { href: string; title: string }[];
+  // Heading of the related list ("İlgili Makaleler" or, on a service page,
+  // the articles on that service's topic).
+  relatedTitle?: string;
+  // Makale sayfasında konunun hizmet sayfası.
+  service?: { href: string; title: string } | null;
   // Hizmet sayfası: başlık altında hızlı arama/WhatsApp satırı gösterilir ve
   // WhatsApp mesajına hizmet adı eklenir.
   isService?: boolean;
@@ -64,6 +69,8 @@ export default function ContentDetail({
   markdown,
   citations = [],
   related = [],
+  relatedTitle = "İlgili Makaleler",
+  service = null,
   isService = false,
 }: ContentDetailProps) {
   // SIBO, ozon ve hacamat konularında ilgili uzman siteye bağlantı verilir.
@@ -233,10 +240,21 @@ export default function ContentDetail({
             </section>
           )}
 
+          {service && (
+            <aside className={styles.sisterBox} aria-labelledby="related-service">
+              <h2 id="related-service" className={styles.citationsTitle}>
+                İlgili hizmet
+              </h2>
+              <p>
+                Bu konudaki muayene, tanı ve tedavi süreci hakkında bilgi için:{" "}
+                <Link href={service.href}>{service.title}</Link>
+              </p>
+            </aside>
+          )}
           {related.length > 0 && (
             <nav className={styles.related} aria-labelledby="related-articles">
               <h2 id="related-articles" className={styles.citationsTitle}>
-                İlgili Makaleler
+                {relatedTitle}
               </h2>
               <ul className={styles.relatedList}>
                 {related.map((item) => (
