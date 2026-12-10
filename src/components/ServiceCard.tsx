@@ -20,7 +20,7 @@ export default function ServiceCard({ service, index = 0 }: ServiceCardProps) {
 
   return (
     <Link
-      href={`/hizmetler/${service.id}`}
+      href={`/hizmetler/${service.slug || service.id}`}
       className={styles.card}
       aria-label={`${service.title} hizmetini incele`}
       data-reveal

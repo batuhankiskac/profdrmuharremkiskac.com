@@ -195,8 +195,33 @@ function safeDecode(value: string): string {
   }
 }
 
-export const getServices = cache(
-  (): Promise<Service[]> => orFallback(cachedServices, []),
+// Like articles, services are served at /hizmetler/<slug> (stored slug, else
+// derived from the title); the Firestore id still resolves and 308s there.
+export const getServices = cache(async (): Promise<Service[]> => {
+  const services = await orFallback(cachedServices, []);
+  const slugs = assignSlugs(services);
+  return services.map((service) => ({
+    ...service,
+    slug: slugs.get(service.id) ?? service.id,
+  }));
+});
+
+export function servicePath(service: { id: string; slug?: string | null }): string {
+  return `/hizmetler/${service.slug || service.id}`;
+}
+
+export const resolveServiceParam = cache(
+  async (
+    param: string,
+  ): Promise<{ service: Service; redirectTo: string | null } | null> => {
+    const segment = safeDecode(param);
+    const services = await getServices();
+    const bySlug = services.find((service) => service.slug === segment);
+    if (bySlug) return { service: bySlug, redirectTo: null };
+    const byId = services.find((service) => service.id === segment);
+    if (byId) return { service: byId, redirectTo: servicePath(byId) };
+    return null;
+  },
 );
 
 export const getVideos = cache(

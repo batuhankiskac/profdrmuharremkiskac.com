@@ -47,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: article.updatedAt ?? article.createdAt ?? undefined,
     })),
     ...services.map((service) => ({
-      url: `${SITE_URL}/hizmetler/${service.id}`,
+      url: `${SITE_URL}/hizmetler/${service.slug || service.id}`,
       lastModified: service.updatedAt ?? service.createdAt ?? undefined,
     })),
   ];

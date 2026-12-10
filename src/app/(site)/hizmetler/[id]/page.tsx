@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
-import { getService } from "@/lib/content";
+import { resolveServiceParam, servicePath } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
 import { excerpt } from "@/lib/text";
@@ -18,13 +18,17 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const service = await getService(id);
-  if (!service) notFound();
+  const resolved = await resolveServiceParam(id);
+  if (!resolved) notFound();
+  // Old /hizmetler/<firestore-id> URLs move permanently to the slug URL.
+  if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
+  const { service } = resolved;
+  const path = servicePath(service);
 
   return pageMetadata({
     title: service.title,
     description: excerpt(service.description),
-    path: `/hizmetler/${id}`,
+    path,
     image: service.imageUrl,
   });
 }
@@ -33,8 +37,12 @@ export async function generateMetadata({
 // başlamadan çalışır ve gerçek 404 durum kodu döner.
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const service = await getService(id);
-  if (!service) notFound();
+  const resolved = await resolveServiceParam(id);
+  if (!resolved) notFound();
+  // Old /hizmetler/<firestore-id> URLs move permanently to the slug URL.
+  if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
+  const { service } = resolved;
+  const path = servicePath(service);
 
   return (
     <ContentDetail
@@ -47,7 +55,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       imageAlt={`${service.title} hizmeti`}
       schema={detailSchema({
         kind: "service",
-        path: `/hizmetler/${id}`,
+        path,
         title: service.title,
         description: excerpt(service.description),
         imageUrl: service.imageUrl,

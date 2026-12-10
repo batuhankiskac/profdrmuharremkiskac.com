@@ -34,7 +34,7 @@ export default function HomeServices({ services }: { services: Service[] }) {
               data-reveal
               style={{ "--i": index % 4 } as CSSProperties}
             >
-              <Link href={`/hizmetler/${service.id}`} className={styles.row}>
+              <Link href={`/hizmetler/${service.slug || service.id}`} className={styles.row}>
                 <span className={styles.index}>
                   {String(index + 1).padStart(2, "0")}
                 </span>

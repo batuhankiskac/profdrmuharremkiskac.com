@@ -510,10 +510,10 @@ describe("saveContent kalıcı makale slug'ı (SEO)", () => {
     expect(Object.keys(mocks.tx.update.mock.calls[0][1])).not.toContain("slug");
   });
 
-  it("hizmet koleksiyonunda slug yazılmaz", async () => {
+  it("hizmet koleksiyonunda da kalıcı slug yazılır", async () => {
     await expect(
       saveContent(serviceCollection, null, form({ title: "Hizmet", description: "Açıklama" })),
     ).rejects.toThrow("NEXT_REDIRECT:/admin/hizmetler");
-    expect(Object.keys(mocks.set.mock.calls[0][0])).not.toContain("slug");
+    expect(mocks.set.mock.calls[0][0].slug).toBe("hizmet");
   });
 });

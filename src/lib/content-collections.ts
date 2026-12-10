@@ -48,6 +48,7 @@ export const serviceCollection: ContentCollectionConfig = {
   notFound: "Hizmet bulunamadı.",
   listPath: "/admin/hizmetler",
   readFields: serviceFields,
+  stableSlug: true,
 };
 
 export const articleCollection: ContentCollectionConfig = {

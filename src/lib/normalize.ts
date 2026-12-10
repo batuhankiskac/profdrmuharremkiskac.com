@@ -111,6 +111,7 @@ export function toService(id: string, data: RawDocument): Service {
     id,
     title: text(data.title),
     description: text(data.description),
+    slug: nullableText(data.slug),
     imageUrl: imageUrl(data),
     createdAt: isoDate(data.createdAt),
     updatedAt: isoDate(data.updatedAt),
