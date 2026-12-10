@@ -4,6 +4,7 @@ import ConsentPreferencesButton from "./ConsentPreferencesButton";
 import ContactActions from "./ContactActions";
 import ExternalLink from "./ExternalLink";
 import contactData from "@/data/contact.json";
+import { OTHER_SITES } from "@/data/sister-sites";
 import { contactLink, navigationLinks, privacyLink } from "@/data/navigation";
 import buttonStyles from "@/styles/button.module.css";
 import styles from "./Footer.module.css";
@@ -15,8 +16,6 @@ const footerLinks = [
 ];
 
 const externalLinks = [
-  { href: "https://doktorhacamat.com", label: "Doktor Hacamat" },
-  { href: "https://siboklinik.com", label: "Sibo Klinik" },
   { href: contactData.social.instagram, label: "Instagram" },
   { href: contactData.social.youtube, label: "YouTube" },
 ];
@@ -71,7 +70,16 @@ export default function Footer() {
             </nav>
           </div>
           <div className={styles.column}>
-            <h2 className={styles.columnTitle}>Bağlantılar</h2>
+            <h2 className={styles.columnTitle}>Diğer sitelerimiz</h2>
+            <nav className={styles.links} aria-label="Diğer sitelerimiz">
+              {OTHER_SITES.map((site) => (
+                <a key={site.href} href={site.href} className={styles.sisterLink}>
+                  {site.name}
+                  <span className={styles.sisterTopic}>{site.topic}</span>
+                </a>
+              ))}
+            </nav>
+            <h2 className={`${styles.columnTitle} ${styles.subTitle}`}>Sosyal medya</h2>
             <div className={styles.links}>
               {externalLinks.map((link) => (
                 <ExternalLink key={link.label} href={link.href}>

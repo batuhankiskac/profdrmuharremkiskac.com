@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import bioData from "@/data/bio.json";
+import { sisterSiteFor } from "@/data/sister-sites";
 import { formatDate } from "@/lib/format";
 import {
   allowedImageSrc,
@@ -65,6 +66,8 @@ export default function ContentDetail({
   related = [],
   isService = false,
 }: ContentDetailProps) {
+  // SIBO, ozon ve hacamat konularında ilgili uzman siteye bağlantı verilir.
+  const sister = sisterSiteFor(title);
   const updated =
     date && updatedAt && updatedAt.slice(0, 10) !== date.slice(0, 10)
       ? updatedAt
@@ -243,6 +246,19 @@ export default function ContentDetail({
                 ))}
               </ul>
             </nav>
+          )}
+
+          {sister && (
+            <aside className={styles.sisterBox} aria-labelledby="sister-site">
+              <h2 id="sister-site" className={styles.citationsTitle}>
+                Bu konuda daha fazlası
+              </h2>
+              <p>
+                {sister.topic} hakkında ayrıntılı bilgi, makaleler ve sık sorulan
+                sorular için:{" "}
+                <a href={sister.href}>{sister.name}</a>
+              </p>
+            </aside>
           )}
 
           <section className={styles.contactBlock} aria-labelledby="contact-block">
