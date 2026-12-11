@@ -65,6 +65,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
   return (
     <ContentDetail
+      linkSisters
       backHref="/makaleler"
       backLabel="Makalelere Dön"
       eyebrow="Makale"
