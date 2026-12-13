@@ -2,6 +2,8 @@
 // directions: an article page links to its service, a service page lists the
 // articles on its topic. Rules are ordered: the method (ozon, hacamat, ...)
 // wins over the condition, so "Diyabette ozon tedavisi" goes to ozon.
+// A rule whose service does not exist (yet) is skipped, so the next matching
+// rule or the fallback still applies.
 // Patterns are written against ASCII-folded text (see text()).
 // `slug` is the service slug prefix (lib/slug.ts derives it from the title).
 
@@ -16,15 +18,41 @@ const RULES: { slug: string; pattern: RegExp }[] = [
     pattern: /damar ?(dan|ici)|\biv\b|intravenoz|serum|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
   { slug: "kinezyoloji", pattern: /kinezyoloji/ },
-  { slug: "sibo", pattern: /sibo|bagirsak|siskinl|\bgaz\b|hazimsizlik|irritabl/ },
+  { slug: "sibo", pattern: /sibo|ince bagirsak/ },
+  { slug: "irritabl-bagirsak", pattern: /irritabl|\bibs\b|spastik kolon|kabizlik|ishal/ },
+  {
+    slug: "reflu-gastrit",
+    pattern: /reflu|gastrit|helikobakter|helicobacter|pylori|mide yanmasi|mide eksi|ulser|dispepsi/,
+  },
+  // Broad gut words stay with SIBO; if the IBS service is missing, the IBS
+  // words above fall through to here.
+  { slug: "sibo", pattern: /bagirsak|siskinl|\bgaz\b|hazimsizlik|irritabl/ },
   { slug: "tip-1-diyabet", pattern: /tip ?1\b|insulin pompasi|\bcgm\b|sensor/ },
+  { slug: "insulin-direnci", pattern: /insulin direnci|prediyabet|gizli seker/ },
   { slug: "tip-2-diyabet", pattern: /diyabet|seker hastaligi|kan sekeri|insulin direnci|hba1c/ },
   { slug: "tiroid", pattern: /tiroid|guatr|hasimoto|hashimoto/ },
+  {
+    slug: "karaciger-yaglanmasi",
+    pattern: /karaciger yag|yagli karaciger|masld|nafld|\bmash\b|\bnash\b|steatoz|steatohepatit/,
+  },
+  {
+    slug: "kolesterol",
+    pattern: /kolesterol|dislipidemi|trigliseri[dt]|\bldl\b|\bhdl\b|lipoprotein|hiperlipidemi/,
+  },
+  { slug: "hipertansiyon", pattern: /tansiyon|kan basinci/ },
+  {
+    slug: "kansizlik",
+    pattern: /kansizlik|anemi|hemoglobin|demir eksik|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
+  },
+  {
+    slug: "romatolojik",
+    pattern: /romat|otoimmun|\bgut\b|urik asit|lupus|artrit|vaskulit|sjogren|ankilozan|\bfmf\b/,
+  },
   { slug: "saglikli-kilo-verme", pattern: /kilo|obezite|zayifla/ },
   { slug: "sac-dokulmesi", pattern: /\bsac\b/ },
   { slug: "fonksiyonel-tip", pattern: /fonksiyonel|fitoterapi|beslenme/ },
 ];
-// Everything else (tansiyon, kolesterol, karaciğer, ...) is internal medicine.
+// Everything else is internal medicine.
 const FALLBACK = "dahili-hastaliklar";
 
 type Topic = { title: string; keywords?: string[] };
