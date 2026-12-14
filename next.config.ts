@@ -44,6 +44,25 @@ const firebaseStoragePathname = storageBucket
   ? `/v0/b/${storageBucket}/o/**`
   : "/v0/b/**";
 
+// Firestore id -> slug for services created before slug URLs (2026-12-10).
+const legacyServiceIds: Record<string, string> = {
+  DggI1POZYRRmqpMFrPVt: "saglikli-kilo-verme-ve-obesite-tedavisi",
+  DiXyIhVozF6zf8eJ8vyu: "iv-intravenoz-damar-ici-tedaviler-ve-medikal-destek",
+  J9PgUdycJj9Rqvd79ANf: "fonksiyonel-tip",
+  OFX7H6zumKp13ITVhEZ1: "ozon-tedavisi-ozonterapi",
+  POFuMnkkOMixF4GL3haM: "tip-2-diyabet-tani-takip-ve-tedavisi",
+  Pir79a9tIVMk0JvJGXEu: "noralterapi",
+  S79pGMurn2NFl9d2Wtod: "kupa-tedavisi-hacamat-bilimsel-ve-guvenli-uygulama",
+  V9K08Ylxc3FrXdab4pmY: "kinezyoloji-uygulamali-kinezyoloji",
+  WNO5vT4tymoIWie5hRI0: "sac-dokulmesi-tedavisi-butuncul-yaklasim",
+  ZSHELufeWRWN1CicdKrg: "biorezonans",
+  hHRl6PiHlImXoFOvLbhC: "tip-1-diyabet-takip-ve-tedavisi-insulin-pompasi-cgm-sensorler",
+  kWozIGvHh6jZPaDH7tVT: "tiroid-hastaliklari-tani-takip-ve-tedavisi",
+  mUo3vbQdYbKE177H8kIU: "prp-ve-cgf-trombositten-zengin-plazma-ve-konsantre-buyume-faktoru",
+  rpObWbwxTGJwIvUJxklj: "sibo-ince-bagirsakta-asiri-bakteri-cogalmasi-tani-ve-yonetimi-sibo-testi",
+  wzYLJfiuz3WLHKyJG9UP: "dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi",
+};
+
 const nextConfig: NextConfig = {
   // Sunucu teknolojisini "x-powered-by" başlığıyla duyurmaz.
   poweredByHeader: false,
@@ -79,7 +98,16 @@ const nextConfig: NextConfig = {
     return [
       // Search Console 404: eski site/dil adresleri ilgili sayfaya taşınır.
       { source: "/Metabolik-Sendrom", destination: "/makaleler/metabolik-saglik-rehberi-ile-dengeli-yasam", permanent: true },
-      { source: "/:old(Tansiyon-.*)", destination: "/hizmetler/wzYLJfiuz3WLHKyJG9UP", permanent: true },
+      { source: "/:old(Tansiyon-.*)", destination: "/hizmetler/dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi", permanent: true },
+      // Old /hizmetler/<firestore-id> URLs, still used as Google Ads final URLs
+      // and sitelinks. The page-level permanentRedirect drops the query string
+      // (gclid, gad_campaignid), so ad visits lost their attribution; config
+      // redirects keep the query string.
+      ...Object.entries(legacyServiceIds).map(([id, slug]) => ({
+        source: `/hizmetler/${id}`,
+        destination: `/hizmetler/${slug}`,
+        permanent: true,
+      })),
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.profdrmuharremkiskac.com" }],
