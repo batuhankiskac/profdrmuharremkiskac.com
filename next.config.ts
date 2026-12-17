@@ -97,6 +97,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Search Console 404: eski site/dil adresleri ilgili sayfaya taşınır.
+      // Eski WordPress adresleri (Search Console 404): Türkçe harf yüzde-kodlu gelir, desen ASCII kısımla eşler.
+      { source: "/:old(Hakk.{1,8}mda)", destination: "/hakkinda", permanent: true },
+      { source: "/:old(Fonksiyonel-T.{1,8}p)", destination: "/hizmetler/fonksiyonel-tip", permanent: true },
       { source: "/Metabolik-Sendrom", destination: "/makaleler/metabolik-saglik-rehberi-ile-dengeli-yasam", permanent: true },
       { source: "/:old(Tansiyon-.*)", destination: "/hizmetler/dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi", permanent: true },
       // Old /hizmetler/<firestore-id> URLs, still used as Google Ads final URLs
