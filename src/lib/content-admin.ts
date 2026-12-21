@@ -132,13 +132,21 @@ function slugsToFreeze(
     .map((doc) => toArticleSummary(doc.id, doc.data()))
     .filter((item) => isPublic(item, now));
   const before = assignSlugs(listed);
-  const after = assignSlugs(listed.filter((item) => item.id !== deletedId));
-  return new Map(
-    [...after]
-      .filter(([id, slug]) => before.get(id) !== slug)
-      .map(([id]) => [id, before.get(id)!] as const)
-      .filter(([, slug]) => isValidSlug(slug)),
-  );
+  const rest = listed.filter((item) => item.id !== deletedId);
+  const frozen = new Map<string, string>();
+  // A stored slug can free the number of yet another document, so repeat until
+  // nothing moves. Every pass stores at least one more slug.
+  for (;;) {
+    const after = assignSlugs(
+      rest.map((item) => ({ ...item, slug: frozen.get(item.id) ?? item.slug })),
+    );
+    const moved = rest.filter(({ id }) => {
+      const slug = before.get(id)!;
+      return !frozen.has(id) && after.get(id) !== slug && isValidSlug(slug);
+    });
+    if (moved.length === 0) return frozen;
+    for (const { id } of moved) frozen.set(id, before.get(id)!);
+  }
 }
 
 // Silme hataları da kaydetme işlemleriyle aynı biçimde (Türkçe mesajlı FormState)

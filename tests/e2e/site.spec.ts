@@ -173,6 +173,15 @@ test("BH-41 diğer sekmede izin güncellemesi GTM'den önce yazılır", async ({
   expect(order.indexOf("consent:update")).toBeLessThan(order.indexOf("gtm.js"));
 });
 
+test("BH-82 kaydırılmamış bölümler yazdırılırken görünür", async ({ page }) => {
+  await page.goto("/gizlilik");
+  const last = page.locator("[data-reveal]").last();
+  const opacity = () => last.evaluate((element) => getComputedStyle(element).opacity);
+  await expect.poll(opacity).toBe("0");
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  expect(await opacity()).toBe("1");
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/hizmetler");
   if (isMobile) {

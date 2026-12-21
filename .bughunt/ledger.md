@@ -25,6 +25,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 6 | `service-match`, `sister-sites`, `related` x CONTRACT/BND; `scripts/seed` x CONTRACT; mezotherapy and check-up seed data |
 | 7 | fix diffs of rounds 1-6; admin UI, ISR and cache end to end on a production build with a fake Firestore |
 | 8 | round 7 diff; 21 malformed or incomplete documents crawled through public and admin pages; Firestore outage; malformed URLs (production build, fake Firestore) |
+| 9 | independent review of the full diff and of the riskiest older units; public output compared with the original commit; `api/session` x SEC |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -51,6 +52,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-53 | `scripts/seed/seed-services.mjs` | CONTRACT | duplicate title or slug inside one seed file was not skipped | low | fixed | `tests/seed-script.test.ts` |
 | BH-60 | `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | the success message (with the publish date) vanished with its card, so approve, reject and undo gave no confirmation | medium | fixed | `tests/action-notice.test.tsx` |
 | BH-70 | dynamic routes | BND | an address with broken percent-encoding (e.g. `/makaleler/%FF`) answers 500 instead of 400/404 | low | open: answered by Next.js before app code runs | none |
+| BH-80 | `markdown-media.ts` | BND | regression of BH-33: old DOIs containing `<...>` were cut | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-81 | `content-admin.ts` slugsToFreeze | STATE | gap in BH-21: storing one slug could renumber another document | low | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-82 | `MotionObserver.tsx` | STATE | sections not yet scrolled to were blank when printed | low | fixed | e2e |
+| BH-83 | `service-match.ts` | BND | five common topics (e.g. huzursuz bağırsak, ülseratif kolit) matched the wrong service | low | fixed | `tests/topic-match.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -74,6 +79,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | missing, null or wrongly typed fields crash a page | every page rendered; sitemap lists only pages that answer 200 |
 | script in a title, body or citation executes | escaped on public and admin pages |
 | Firestore outage | detail pages show the retry screen, admin retry recovers, nothing empty is cached by the CDN for detail pages or the sitemap |
+| session route accepts non-admin, stale or invalid logins | refused; `tests/session-route.test.ts` |
+| titles, descriptions, URLs or service text changed by the fixes | identical on 28 addresses; only dates, plus the SIBO Klinik box on SIBO titles |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -99,3 +106,6 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 6 | topic matching, sister links, seeds | 6 | 4 | 2 | 0 |
 | 7 | fix review, admin UI end to end | 4 | 1 | 3 | 0 |
 | 8 | malformed data, outage, round 7 diff | 4 | 1 (low, open) | 3 | 0 |
+| 9 | independent review, SEO comparison, session route | 6 | 4 (low) | 2 | 0 |
+
+Stopped after round 9: rounds 8 and 9 confirmed no medium or higher bug.

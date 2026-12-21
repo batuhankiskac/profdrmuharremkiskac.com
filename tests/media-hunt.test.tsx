@@ -55,6 +55,11 @@ describe("BH-33 citation links", () => {
   );
 });
 
+it("BH-80 keeps a balanced <...> group inside an old DOI", () => {
+  const doi = "https://doi.org/10.1002/(SICI)1097-0258(19980815/30)17:15/16<1661::AID-SIM968>3.0.CO;2-2";
+  expect(citationParts(cleanCitation(`Wiley. ${doi}.`))).toEqual(["Wiley. ", doi, "."]);
+});
+
 describe("BH-34 JSON-LD citations", () => {
   it("are the plain text shown on the page", () => {
     const schema = detailSchema({

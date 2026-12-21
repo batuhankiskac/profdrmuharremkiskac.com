@@ -10,12 +10,12 @@
 const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "ozon", pattern: /ozon/ },
   { slug: "kupa-tedavisi-hacamat", pattern: /hacamat|kupa/ },
-  { slug: "noralterapi", pattern: /noral/ },
+  { slug: "noralterapi", pattern: /noral(?! tup)/ },
   { slug: "biorezonans", pattern: /biyorezonans|biorezonans/ },
-  { slug: "prp", pattern: /\bprp\b|\bcgf\b|trombosit/ },
+  { slug: "prp", pattern: /\bprp\b|\bcgf\b|trombosit\w* zengin/ },
   {
     slug: "iv-intravenoz",
-    pattern: /damar ?(dan|ici)|\biv\b|intravenoz|serum|glutatyon|c vitamini|vitamin c|alfa lipoik/,
+    pattern: /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! (demir|ferritin))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
   // Mezotherapy: the specific pages first, then the parent page.
   { slug: "lokal-lipoliz", pattern: /lipoliz|bolgesel yag/ },
@@ -25,10 +25,10 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "mezoterapi", pattern: /mezoterapi/ },
   { slug: "kinezyoloji", pattern: /kinezyoloji/ },
   { slug: "sibo", pattern: /sibo|ince bagirsak/ },
-  { slug: "irritabl-bagirsak", pattern: /irritabl|\bibs\b|spastik kolon|kabizlik|ishal/ },
+  { slug: "irritabl-bagirsak", pattern: /irritabl|huzursuz bagirsak|\bibs\b|spastik kolon|kabizlik|ishal/ },
   {
     slug: "reflu-gastrit",
-    pattern: /reflu|gastrit|helikobakter|helicobacter|pylori|mide yanmasi|mide eksi|ulser|dispepsi/,
+    pattern: /reflu|gastrit|helikobakter|helicobacter|pylori|mide yanmasi|mide eksi|ulser(?!atif)|dispepsi/,
   },
   // Broad gut words stay with SIBO; if the IBS service is missing, the IBS
   // words above fall through to here.

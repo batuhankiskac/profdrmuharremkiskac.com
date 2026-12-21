@@ -137,6 +137,17 @@ describe("BH-21 deleting a document keeps the URLs of the others", () => {
     expect(store.get(`${name}/other`)).not.toHaveProperty("slug");
   });
 
+  it("BH-81 freezing one URL does not renumber another", async () => {
+    ["Ozon", "Ozon", "Ozon 2", "Ozon"].forEach((title, i) =>
+      store.set(`articles/${"abfe"[i]}`, { title, createdAt: day(i + 1) }),
+    );
+    const before = slugs("articles");
+    expect(before).toEqual({ a: "ozon", b: "ozon-2", f: "ozon-2-2", e: "ozon-3" });
+    await deleteContent(articleCollection, "a");
+    delete before.a;
+    expect(slugs("articles")).toEqual(before);
+  });
+
   it("deleting a draft changes nothing else", async () => {
     store.set("articles/a", { title: "Aynı", status: "pending", createdAt: day(1) });
     store.set("articles/b", { title: "Aynı", createdAt: day(2) });

@@ -2,7 +2,7 @@
 // grupları (ör. wiki/Foo_(bar)) URL'nin parçası sayılır; dengesiz kapanış
 // parantezi ise cümleye aittir: "(bkz. https://x.com/a)".
 const URL_PATTERN =
-  /(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))*(?:[^\s.,;:!?)\]}'"(<>*“”‘’«»]|\([^\s()<>]*\)))/g;
+  /(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\)|<[^\s<>]*>)*(?:[^\s.,;:!?)\]}'"(<>*“”‘’«»]|\([^\s()<>]*\)))/g;
 
 export const EXTERNAL_LINK = /^https?:\/\//i;
 

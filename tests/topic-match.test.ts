@@ -54,6 +54,23 @@ describe("BH-51 patterns do not match inside unrelated words", () => {
   });
 });
 
+describe("BH-83 similar words of another topic", () => {
+  const all = refs([...services.map((s) => s.slug), "sibo-ince-bagirsakta", "noralterapi", "iv-intravenoz-damar-ici"]);
+  it.each([
+    ["Huzursuz Bağırsak Sendromu Nedir?", /^irritabl/],
+    ["Ülseratif Kolit Nedir?", /^dahili/],
+    ["Trombosit Düşüklüğü Nedenleri", /^dahili/],
+    ["Ferritin Düşüklüğü ve Serum Demiri", /^kansizlik/],
+    ["Hamilelikte Nöral Tüp Defekti ve Folik Asit", /^kansizlik/],
+    ["Mide Ülseri", /^reflu/],
+    ["Trombositten Zengin Plazma", /^prp/],
+    ["Vitamin Serumu", /^iv/],
+    ["Nöral Terapi", /^noral/],
+  ])("%s", (title, slug) => {
+    expect(match(title, all)).toMatch(slug);
+  });
+});
+
 describe("BH-52 sister site by title", () => {
   it.each(["SIBO Nedir?", "SİBO Nedir?", "Sibo testi", "Şişkinlik Neden Olur?", "İNCE BAĞIRSAK"])(
     "%s suggests SIBO Klinik",
