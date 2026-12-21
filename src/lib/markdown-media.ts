@@ -4,6 +4,9 @@
 const URL_PATTERN =
   /(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\)|<[^\s<>]*>)*(?:[^\s.,;:!?)\]}'"(<>*“”‘’«»]|\([^\s()<>]*\)))/g;
 
+// "[Rapor](https://...)": both address and text of a Markdown link.
+const MARKDOWN_LINK = /\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
+
 export const EXTERNAL_LINK = /^https?:\/\//i;
 
 const SITE_HOSTS = new Set(["profdrmuharremkiskac.com", "www.profdrmuharremkiskac.com"]);
@@ -53,7 +56,10 @@ export function allowedImageSrc(src: string | undefined): string | null {
 export function cleanCitation(value: string): string {
   const unlisted = value
     .replace(/^\s*\d{1,3}[.)]\s+/, "")
-    .replace(/^\s*[-*+]\s+/, "");
+    .replace(/^\s*[-*+]\s+/, "")
+    .replace(MARKDOWN_LINK, (_, text: string, url: string) =>
+      text === url ? url : `${text} ${url}`,
+    );
   return citationParts(unlisted)
     .map((part) => (EXTERNAL_LINK.test(part) ? part : stripEmphasis(part)))
     .join("")

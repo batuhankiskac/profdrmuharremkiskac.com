@@ -70,3 +70,14 @@ describe("BH-34 JSON-LD citations", () => {
     expect(JSON.stringify(schema)).toContain('"citation":["WHO. Rapor. https://a.b/c"]');
   });
 });
+
+describe("BH-110 citations written as Markdown links", () => {
+  it.each([
+    ["[https://a.b/c](https://a.b/c)", ["https://a.b/c"]],
+    ["1. [Diyabet Rehberi](https://a.b/c). 2024.", ["Diyabet Rehberi ", "https://a.b/c", ". 2024."]],
+    ["WHO. [Rapor](https://a.b/x_(y)_z)", ["WHO. Rapor ", "https://a.b/x_(y)_z"]],
+    ["Smith J. Diabetes [Internet]. (https://a.b/c)", ["Smith J. Diabetes [Internet]. (", "https://a.b/c", ")"]],
+  ])("%s", (citation, parts) => {
+    expect(citationParts(cleanCitation(citation))).toEqual(parts);
+  });
+});

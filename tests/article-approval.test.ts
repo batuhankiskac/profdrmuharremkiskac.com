@@ -331,6 +331,14 @@ describe("rejectArticle (AC11)", () => {
     expect((fs.store.get("articles/a1")!.reviewNote as string).length).toBe(1000);
   });
 
+  // BH-111: browsers send textarea line breaks as CRLF.
+  it("satır sonları sınırda iki karakter sayılmaz", async () => {
+    setup({ "articles/a1": pending() });
+    const typed = `${"x".repeat(499)}\n${"y".repeat(500)}`;
+    await rejectArticle("a1", typed.replace("\n", "\r\n"));
+    expect(fs.store.get("articles/a1")!.reviewNote).toBe(typed);
+  });
+
   it.each(["", "   \n "])("boş not (%j) reviewNote alanını siler", async (note) => {
     setup({ "articles/a1": pending({ reviewNote: "eski not" }) });
 

@@ -28,6 +28,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 9 | independent review of the full diff and of the riskiest older units; public output compared with the original commit; `api/session` x SEC |
 | 10 | fresh review of the full diff for side effects (about 85 topic titles and 200,000 random slug collections executed against the old and new code) |
 | 11 | admin forms in a browser (production build, fake Firestore) x ERR/CONC: failed, slow and lost requests, ended session, two tabs, repeated submits |
+| 12 | random-input runs of citation, Markdown-to-text, slug, YouTube, schedule and own-site link parsers x BND (differential against the real Markdown renderer) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -61,6 +62,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-90 | `service-match.ts` | BND | side effect of BH-50/83: "bölgesel yağlanma", bare "lipoliz" and "serum" blood values sent disease articles to a treatment page; hair and skin titles with words before "mezoterapi" went to the parent page | medium | fixed | `tests/topic-match.test.ts` |
 | BH-100 | `AdminActionForm.tsx`, `admin/actions.ts`, `proxy.ts` | ERR | saving while offline or after the session ended replaced the form, so the typed article was lost | medium | fixed | `tests/admin-failed-save.test.ts`, browser run |
 | BH-101 | `ApprovalActions.tsx` | STATE | a failed rejection erased the typed note | low | fixed | browser run (the note is kept only by the DOM; no DOM test environment here) |
+| BH-110 | `markdown-media.ts` cleanCitation | BND | a citation written as `[text](url)` showed raw brackets; `[url](url)` linked to a broken address | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-111 | `article-approval.ts` rejectArticle | BND | CRLF line breaks counted twice, so a long rejection note was cut silently (same class as BH-23) | low | fixed | `tests/article-approval.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -89,6 +92,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | slug freeze, citation links, date, consent, print, 404 and cache fixes have side effects | none found in the fresh review |
 | double click, repeated Enter or a slow backend creates duplicates | one document each time |
 | approving the same article in two tabs | second tab shows a clear message |
+| slug, slug assignment, schedule slot, excerpt length | no wrong result in 5,000 to 50,000 random inputs each |
+| Markdown-to-text differs from the renderer | identical on all 14 seed descriptions; only escapes, entities and tables differ, outside realistic opening text |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -118,3 +123,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 9 | independent review, SEO comparison, session route | 6 | 4 (low) | 2 | 0 |
 | 10 | full diff | 1 | 1 | 1 | 0 |
 | 11 | admin forms under failure | 4 | 2 | 2 | 0 |
+| 12 | parsers | 4 | 2 | 2 | 0 |
