@@ -1,5 +1,4 @@
-import { Suspense, type CSSProperties } from "react";
-import LoadingState from "@/components/LoadingState";
+import type { CSSProperties } from "react";
 import PublicContentList from "@/components/PublicContentList";
 import ServiceCard from "@/components/ServiceCard";
 import { getServices } from "@/lib/content";
@@ -13,9 +12,9 @@ export const metadata = pageMetadata({
   path: "/hizmetler",
 });
 
-// Yükleme göstergesi segment yerine sayfa içinde tutulur; segment düzeyindeki
-// loading.tsx alt rotaları da sarar ve detay sayfalarında 404 durum kodunu
-// engeller.
+// No Suspense boundary or loading.tsx: the page is prerendered, and a boundary
+// would leave the list hidden for visitors without JavaScript. A segment-level
+// loading.tsx would also break the 404 status of the detail pages.
 export default function ServicesPage() {
   return (
     <main id="main-content" className={styles.page}>
@@ -42,15 +41,13 @@ export default function ServicesPage() {
 
       <div className={styles.body}>
         <section aria-label="Hizmet listesi">
-          <Suspense fallback={<LoadingState />}>
-            <PublicContentList
-              load={getServices}
-              emptyText="Hizmetlerimiz yakında eklenecektir."
-              renderItem={(service, index) => (
-                <ServiceCard service={service} index={index} />
-              )}
-            />
-          </Suspense>
+          <PublicContentList
+            load={getServices}
+            emptyText="Hizmetlerimiz yakında eklenecektir."
+            renderItem={(service, index) => (
+              <ServiceCard service={service} index={index} />
+            )}
+          />
         </section>
       </div>
     </main>

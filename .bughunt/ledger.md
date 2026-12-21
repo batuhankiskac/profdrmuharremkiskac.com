@@ -29,6 +29,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 10 | fresh review of the full diff for side effects (about 85 topic titles and 200,000 random slug collections executed against the old and new code) |
 | 11 | admin forms in a browser (production build, fake Firestore) x ERR/CONC: failed, slow and lost requests, ended session, two tabs, repeated submits |
 | 12 | random-input runs of citation, Markdown-to-text, slug, YouTube, schedule and own-site link parsers x BND (differential against the real Markdown renderer) |
+| 13 | 54 public pages in a browser (production build, fake Firestore with 25 services and 24 articles) x CONTRACT/STATE: links, headings, canonical, JSON-LD, service to article lists, no JavaScript, axe, 320 px and 400% zoom; publish moment; Firestore outage during and after a build |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -64,6 +65,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-101 | `ApprovalActions.tsx` | STATE | a failed rejection erased the typed note | low | fixed | browser run (the note is kept only by the DOM; no DOM test environment here) |
 | BH-110 | `markdown-media.ts` cleanCitation | BND | a citation written as `[text](url)` showed raw brackets; `[url](url)` linked to a broken address | low | fixed | `tests/media-hunt.test.tsx` |
 | BH-111 | `article-approval.ts` rejectArticle | BND | CRLF line breaks counted twice, so a long rejection note was cut silently (same class as BH-23) | low | fixed | `tests/article-approval.test.ts` |
+| BH-120 | `/makaleler`, `/hizmetler`, `/videolar` | CONTRACT | the lists were invisible without JavaScript: the prerendered HTML kept them in a hidden element | medium | fixed | `tests/list-pages-no-js.test.tsx` |
+| BH-121 | `content.ts` | STATE | lists prerendered empty by a build without Firestore access stayed public for 5 minutes after a deployment | medium | fixed: replaced after the first visit | `tests/build-fallback.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -94,6 +97,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | approving the same article in two tabs | second tab shows a clear message |
 | slug, slug assignment, schedule slot, excerpt length | no wrong result in 5,000 to 50,000 random inputs each |
 | Markdown-to-text differs from the renderer | identical on all 14 seed descriptions; only escapes, entities and tables differ, outside realistic opening text |
+| links, anchors, canonicals, headings, duplicate ids, JSON-LD on 54 pages | no error; each mezotherapy page lists its own article |
+| horizontal overflow or sections that stay hidden at 320x256 px | none |
+| a scheduled address opened before `publishAt` keeps a cached 404 | at most 5 minutes plus one visit, and the address is not linked anywhere before that; ISR limit |
+| axe: contrast 4.37 instead of 4.5 on one small label, card link names | design choice, left unchanged |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -124,3 +131,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 10 | full diff | 1 | 1 | 1 | 0 |
 | 11 | admin forms under failure | 4 | 2 | 2 | 0 |
 | 12 | parsers | 4 | 2 | 2 | 0 |
+| 13 | public pages, services, build and publish timing | 6 | 2 | 4 | 0 |
