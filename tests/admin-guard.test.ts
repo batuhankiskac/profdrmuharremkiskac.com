@@ -43,10 +43,13 @@ describe("admin guard", () => {
     const actions = Object.entries(await import("@/app/admin/actions"));
     expect(actions.length).toBeGreaterThanOrEqual(11);
     for (const [name, action] of actions) {
-      await expect(
-        (action as (...args: unknown[]) => Promise<unknown>)("doc-1", {}, new FormData()),
-        name,
-      ).rejects.toThrow("NO_SESSION");
+      // Refused by a redirect, or by an error message where text was typed.
+      const outcome = await (action as (...args: unknown[]) => Promise<{ error?: string }>)(
+        "doc-1",
+        {},
+        new FormData(),
+      ).catch((error: Error) => ({ error: error.message }));
+      expect(outcome.error, name).toMatch(/^NO_SESSION$|^Oturumunuz doğrulanamadı/);
     }
     expect(mocks.getAdminDb).not.toHaveBeenCalled();
   });

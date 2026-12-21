@@ -27,6 +27,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 8 | round 7 diff; 21 malformed or incomplete documents crawled through public and admin pages; Firestore outage; malformed URLs (production build, fake Firestore) |
 | 9 | independent review of the full diff and of the riskiest older units; public output compared with the original commit; `api/session` x SEC |
 | 10 | fresh review of the full diff for side effects (about 85 topic titles and 200,000 random slug collections executed against the old and new code) |
+| 11 | admin forms in a browser (production build, fake Firestore) x ERR/CONC: failed, slow and lost requests, ended session, two tabs, repeated submits |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -58,6 +59,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-82 | `MotionObserver.tsx` | STATE | sections not yet scrolled to were blank when printed | low | fixed | e2e |
 | BH-83 | `service-match.ts` | BND | five common topics (e.g. huzursuz bağırsak, ülseratif kolit) matched the wrong service | low | fixed | `tests/topic-match.test.ts` |
 | BH-90 | `service-match.ts` | BND | side effect of BH-50/83: "bölgesel yağlanma", bare "lipoliz" and "serum" blood values sent disease articles to a treatment page; hair and skin titles with words before "mezoterapi" went to the parent page | medium | fixed | `tests/topic-match.test.ts` |
+| BH-100 | `AdminActionForm.tsx`, `admin/actions.ts`, `proxy.ts` | ERR | saving while offline or after the session ended replaced the form, so the typed article was lost | medium | fixed | `tests/admin-failed-save.test.ts`, browser run |
+| BH-101 | `ApprovalActions.tsx` | STATE | a failed rejection erased the typed note | low | fixed | browser run (the note is kept only by the DOM; no DOM test environment here) |
 
 ## Rejected
 | candidate | reason |
@@ -84,6 +87,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | session route accepts non-admin, stale or invalid logins | refused; `tests/session-route.test.ts` |
 | titles, descriptions, URLs or service text changed by the fixes | identical on 28 addresses; only dates, plus the SIBO Klinik box on SIBO titles |
 | slug freeze, citation links, date, consent, print, 404 and cache fixes have side effects | none found in the fresh review |
+| double click, repeated Enter or a slow backend creates duplicates | one document each time |
+| approving the same article in two tabs | second tab shows a clear message |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -97,6 +102,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | page outside the (site) layout missing its shared parts | 1 | `tests/not-found.test.tsx` |
 | Turkish lower-casing before comparing with ASCII terms | 1 | `tests/topic-match.test.ts`; other uses fold the dotless i |
 | message rendered inside an item that the action removes | 2 | `ActionNotice.tsx` |
+| server action failure thrown into the error screen | 4 forms | `components/admin/settle.ts` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
@@ -111,3 +117,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 8 | malformed data, outage, round 7 diff | 4 | 1 (low, open) | 3 | 0 |
 | 9 | independent review, SEO comparison, session route | 6 | 4 (low) | 2 | 0 |
 | 10 | full diff | 1 | 1 | 1 | 0 |
+| 11 | admin forms under failure | 4 | 2 | 2 | 0 |

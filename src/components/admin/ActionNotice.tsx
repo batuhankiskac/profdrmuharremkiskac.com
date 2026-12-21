@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useState } from "react";
+import { settle } from "./settle";
 import styles from "./ApprovalActions.module.css";
 
 type ActionState = { error?: string; success?: string };
@@ -29,7 +30,7 @@ export function useNoticeAction<State extends ActionState>(
   const notify = useContext(NoticeContext);
   return useCallback(
     async (state: State, formData: FormData) => {
-      const result = await action(state, formData);
+      const result = (await settle(() => action(state, formData))) as State;
       notify(result.success ?? "");
       return result;
     },

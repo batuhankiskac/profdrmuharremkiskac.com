@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
@@ -24,6 +24,14 @@ export function ApprovalActions({ id }: { id: string }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const busy = approving || rejecting;
   const error = approveState.error ?? rejectState.error;
+
+  // onSubmit instead of a form action: React resets the form after an action,
+  // so a failed one would erase the note.
+  const handleReject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => rejectForm(formData));
+  };
 
   return (
     <div className={styles.actions}>
@@ -51,7 +59,7 @@ export function ApprovalActions({ id }: { id: string }) {
       </div>
 
       {rejectOpen && (
-        <form action={rejectForm} className={styles.rejectForm}>
+        <form onSubmit={handleReject} className={styles.rejectForm}>
           <input type="hidden" name="id" value={id} />
           <label htmlFor={`note-${id}`}>Red notu (isteğe bağlı)</label>
           <textarea
