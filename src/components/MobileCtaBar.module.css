@@ -37,6 +37,11 @@
     padding-bottom: var(--mobile-bar-h);
   }
 
+  /* Klavyeyle odaklanan bağlantı çubuğun altında kalmasın. */
+  :global(html) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  }
+
   .bar {
     position: fixed;
     inset: auto 0 0;

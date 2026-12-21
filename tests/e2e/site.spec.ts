@@ -182,6 +182,29 @@ test("BH-82 kaydırılmamış bölümler yazdırılırken görünür", async ({ 
   expect(await opacity()).toBe("1");
 });
 
+test("BH-130 klavye odağı mobil çubuğun altında kalmaz", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Çubuk yalnız mobilde görünür");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/hakkinda");
+  await page.getByRole("button", { name: "Reddet" }).click();
+  const hidden: string[] = [];
+  for (let step = 0; step < 60; step++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const link = document.activeElement;
+      if (!link?.closest("footer")) return null;
+      const bar = document.querySelector('a[aria-label="Hemen ara"]')!.parentElement!;
+      return {
+        text: link.textContent ?? "",
+        covered: link.getBoundingClientRect().bottom > bar.getBoundingClientRect().top,
+      };
+    });
+    if (state?.covered) hidden.push(state.text);
+    if (state?.text === "Yukarı dön") break;
+  }
+  expect(hidden).toEqual([]);
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/hizmetler");
   if (isMobile) {
