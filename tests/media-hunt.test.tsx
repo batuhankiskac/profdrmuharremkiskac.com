@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import nextConfig from "../next.config";
 import ArticlePreview from "@/components/admin/ArticlePreview";
 import ContentDetail from "@/components/ContentDetail";
 import { ALLOWED_IMAGE_HOSTS, citationParts, cleanCitation, sitePath } from "@/lib/markdown-media";
 import { detailSchema } from "@/lib/schema";
 import type { Article } from "@/types/content";
+import { loadNextConfig } from "./load-next-config";
 
 const article = (content: string): Article => ({
   id: "a", title: "T", summary: "S", content, citations: [],
@@ -18,6 +18,7 @@ const article = (content: string): Article => ({
 
 describe("BH-30 content security policy", () => {
   it("allows every host that Markdown images may use", async () => {
+    const nextConfig = await loadNextConfig();
     const [{ headers }] = await nextConfig.headers!();
     const csp = headers.find((h) => h.key === "Content-Security-Policy")!.value;
     const imgSrc = csp.split("; ").find((d) => d.startsWith("img-src"))!.split(" ");

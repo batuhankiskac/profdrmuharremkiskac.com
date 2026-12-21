@@ -1,5 +1,6 @@
 // BH-24: blank values copied from env-example.txt fall back like missing ones.
 import { afterEach, expect, it, vi } from "vitest";
+import { loadNextConfig } from "./load-next-config";
 
 const initializeApp = vi.hoisted(() => vi.fn(() => ({})));
 vi.mock("server-only", () => ({}));
@@ -36,7 +37,7 @@ it("firebase-admin uses the public project id and bucket", async () => {
 
 it("next/image is limited to the project's own bucket", async () => {
   blankServerValues();
-  const { default: config } = await import("../next.config");
+  const config = await loadNextConfig();
   expect(config.images?.remotePatterns).toContainEqual(
     expect.objectContaining({ pathname: "/v0/b/demo.appspot.com/o/**" }),
   );
