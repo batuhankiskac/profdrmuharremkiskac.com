@@ -35,6 +35,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 16 | login, logout and session flows in a browser (auth server simulated in the browser); public output of 56 addresses compared with the original commit |
 | 17 | editing the same record in two tabs; stale admin forms after client navigation |
 | 18 | independent review of the changes made in rounds 10-15 (side effects) |
+| 19 | mutation testing of 14 `src/lib` modules and the proxy (run outside the repo) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -130,6 +131,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | admin list or edit form shows old text after a save, client navigation or back/forward | always current |
 | new tabs opened from deeper pages after an ad visit count as direct clicks | would need a source shared between tabs, i.e. stored for longer than the visit; left as it is |
 | server actions, redirects, build fallback, image metadata, list pages after rounds 10-15 | no defect found |
+| survivors in `uploads.ts` and `content.ts` (15% and 58% killed) | no defect behind them; upload, image removal and service addresses now covered by `tests/mutation-gaps.test.ts` (65% and 73%) |
+| other survivors | equivalent or cosmetic changes |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -166,3 +169,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 16 | login flow, SEO comparison | 0 | 0 | 0 | 0 |
 | 17 | concurrent and stale edits | 1 | 1 | 0 | 0 |
 | 18 | side effects of rounds 10-15 | 7 | 5 | 1 | 0 |
+| 19 | mutation testing | 0 | 0 | 0 | 0 |
