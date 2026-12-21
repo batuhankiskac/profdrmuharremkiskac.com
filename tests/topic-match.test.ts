@@ -92,3 +92,36 @@ describe("seed files", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 });
+
+describe("BH-90 a treatment word does not take over an article on a disease", () => {
+  const all = refs([
+    ...services.map((s) => s.slug),
+    "tip-2-diyabet", "iv-intravenoz-damar-ici",
+  ]);
+  it.each([
+    ["Karaciğer Yağlanması ve Bölgesel Yağlanma", /^karaciger/],
+    ["Karaciğerde Bölgesel Yağlanma Nedir?", /^karaciger/],
+    ["Bölgesel Yağlanma ve İnsülin Direnci", /^insulin/],
+    ["Menopozda Bölgesel Yağlanma ve Kilo Artışı", /^saglikli-kilo/],
+    ["İnsülin Lipolizi Nasıl Engeller?", /^dahili/],
+    ["Lipoliz ve Ketozis: Tip 2 Diyabet", /^tip-2/],
+    ["Bölgesel Yağlardan Nasıl Kurtulunur?", /^lokal/],
+    ["Bölgesel Yağ Enjeksiyonu Kilo Verdirir mi?", /^lokal/],
+    ["Lipoliz İğnesi Kilo Verdirir mi?", /^lokal/],
+    ["Saç Dökülmesinde Mezoterapi", /^sac-mezo/],
+    ["Saç Dökülmesi İçin Mezoterapi Etkili mi?", /^sac-mezo/],
+    ["Mezoterapi ile Saç Dökülmesi Tedavisi", /^sac-mezo/],
+    ["Ciltte Mezoterapi", /^cilt/],
+    ["Cilt Gençleştirmede Mezoterapi", /^cilt/],
+    ["Serum Demiri Düşüklüğü", /^kansizlik/],
+    ["Serum Demir Bağlama Kapasitesi", /^kansizlik/],
+    ["Serum B12 Düzeyi Neden Düşer?", /^kansizlik/],
+    ["Serum Kolesterol Düzeyi", /^kolesterol/],
+    ["Serum Ürik Asit Yüksekliği", /^romatolojik/],
+    ["Serum Demir Tedavisi Kimlere Uygulanır?", /^iv/],
+    ["Vitamin Serumu Düşük Enerjiye İyi Gelir mi?", /^iv/],
+    ["B12 Düşüklüğünde Serum Tedavisi", /^iv/],
+  ])("%s", (title, slug) => {
+    expect(match(title, all)).toMatch(slug);
+  });
+});

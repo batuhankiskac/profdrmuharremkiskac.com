@@ -26,6 +26,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 7 | fix diffs of rounds 1-6; admin UI, ISR and cache end to end on a production build with a fake Firestore |
 | 8 | round 7 diff; 21 malformed or incomplete documents crawled through public and admin pages; Firestore outage; malformed URLs (production build, fake Firestore) |
 | 9 | independent review of the full diff and of the riskiest older units; public output compared with the original commit; `api/session` x SEC |
+| 10 | fresh review of the full diff for side effects (about 85 topic titles and 200,000 random slug collections executed against the old and new code) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -56,6 +57,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-81 | `content-admin.ts` slugsToFreeze | STATE | gap in BH-21: storing one slug could renumber another document | low | fixed | `tests/content-admin-storage.test.tsx` |
 | BH-82 | `MotionObserver.tsx` | STATE | sections not yet scrolled to were blank when printed | low | fixed | e2e |
 | BH-83 | `service-match.ts` | BND | five common topics (e.g. huzursuz bağırsak, ülseratif kolit) matched the wrong service | low | fixed | `tests/topic-match.test.ts` |
+| BH-90 | `service-match.ts` | BND | side effect of BH-50/83: "bölgesel yağlanma", bare "lipoliz" and "serum" blood values sent disease articles to a treatment page; hair and skin titles with words before "mezoterapi" went to the parent page | medium | fixed | `tests/topic-match.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -81,6 +83,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | Firestore outage | detail pages show the retry screen, admin retry recovers, nothing empty is cached by the CDN for detail pages or the sitemap |
 | session route accepts non-admin, stale or invalid logins | refused; `tests/session-route.test.ts` |
 | titles, descriptions, URLs or service text changed by the fixes | identical on 28 addresses; only dates, plus the SIBO Klinik box on SIBO titles |
+| slug freeze, citation links, date, consent, print, 404 and cache fixes have side effects | none found in the fresh review |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -107,5 +110,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 7 | fix review, admin UI end to end | 4 | 1 | 3 | 0 |
 | 8 | malformed data, outage, round 7 diff | 4 | 1 (low, open) | 3 | 0 |
 | 9 | independent review, SEO comparison, session route | 6 | 4 (low) | 2 | 0 |
-
-Stopped after round 9: rounds 8 and 9 confirmed no medium or higher bug.
+| 10 | full diff | 1 | 1 | 1 | 0 |

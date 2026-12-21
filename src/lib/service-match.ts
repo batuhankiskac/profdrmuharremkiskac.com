@@ -15,13 +15,15 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "prp", pattern: /\bprp\b|\bcgf\b|trombosit\w* zengin/ },
   {
     slug: "iv-intravenoz",
-    pattern: /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! (demir|ferritin))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
+    // "serum" is a drip, except in names of blood values ("serum ferritin").
+    pattern:
+      /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! ferritin| demiri?\b(?! tedavi| takviye)|( \w+){1,3} (duzey|seviye|deger|yuksek|dusuk))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
   // Mezotherapy: the specific pages first, then the parent page.
-  { slug: "lokal-lipoliz", pattern: /lipoliz|bolgesel yag/ },
+  { slug: "lokal-lipoliz", pattern: /lokal lipoliz|lipoliz\w* (igne|enjeksiyon|tedavi|uygulama)|bolgesel yag\w* (erit|igne|enjeksiyon)/ },
   { slug: "gidi-eritme", pattern: /\bgidi\b|cene alti yag/ },
-  { slug: "sac-mezoterapisi", pattern: /\bsac mezoterapi/ },
-  { slug: "cilt-mezoterapisi", pattern: /\bcilt mezoterapi/ },
+  { slug: "sac-mezoterapisi", pattern: /\bsac( \w+){0,2} mezoterapi|mezoterapi ile sac/ },
+  { slug: "cilt-mezoterapisi", pattern: /\bcilt\w*( \w+)? mezoterapi|mezoterapi ile cilt/ },
   { slug: "mezoterapi", pattern: /mezoterapi/ },
   { slug: "kinezyoloji", pattern: /kinezyoloji/ },
   { slug: "sibo", pattern: /sibo|ince bagirsak/ },
@@ -39,7 +41,7 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "tiroid", pattern: /tiroid|guatr|hasimoto|hashimoto/ },
   {
     slug: "karaciger-yaglanmasi",
-    pattern: /karaciger yag|yagli karaciger|masld|nafld|\bmash\b|\bnash\b|steatoz|steatohepatit/,
+    pattern: /karaciger\w* (bolgesel )?yag|yagli karaciger|masld|nafld|\bmash\b|\bnash\b|steatoz|steatohepatit/,
   },
   {
     slug: "kolesterol",
@@ -48,13 +50,15 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "hipertansiyon", pattern: /tansiyon|kan basinci/ },
   {
     slug: "kansizlik",
-    pattern: /kansizlik|\banemi|hemoglobin|demir eksik|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
+    pattern: /kansizlik|\banemi|hemoglobin|demir eksik|serum demir|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
   },
   {
     slug: "romatolojik",
     pattern: /\bromat|otoimmun|\bgut\b|urik asit|lupus|artrit|vaskulit|sjogren|ankilozan|\bfmf\b/,
   },
   { slug: "saglikli-kilo-verme", pattern: /kilo|obezite|zayifla/ },
+  // Regional fat without a disease above.
+  { slug: "lokal-lipoliz", pattern: /\blipoliz\b|bolgesel yag/ },
   { slug: "sac-dokulmesi", pattern: /\bsac\b/ },
   { slug: "fonksiyonel-tip", pattern: /fonksiyonel|fitoterapi|beslenme/ },
   { slug: "check-up", pattern: /\bcheck ?up/ },
