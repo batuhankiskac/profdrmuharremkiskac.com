@@ -13,6 +13,7 @@ import {
   EXTERNAL_LINK,
   sitePath,
 } from "@/lib/markdown-media";
+import { istanbulDayKey } from "@/lib/publish-schedule";
 import { sisterLinks } from "@/lib/sister-links";
 import { jsonLd } from "@/lib/schema";
 import ContactActions from "./ContactActions";
@@ -80,7 +81,9 @@ export default function ContentDetail({
   // SIBO, ozon ve hacamat konularında ilgili uzman siteye bağlantı verilir.
   const sister = sisterSiteFor(title);
   const updated =
-    date && updatedAt && updatedAt.slice(0, 10) !== date.slice(0, 10)
+    date &&
+    updatedAt &&
+    istanbulDayKey(new Date(updatedAt)) !== istanbulDayKey(new Date(date))
       ? updatedAt
       : null;
 

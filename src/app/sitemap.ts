@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { effectiveModifiedAt } from "@/lib/article-status";
 import { getArticles, getServices, getVideos } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import type { ArticleSummary, Service } from "@/types/content";
@@ -44,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(videos.length > 0 ? [{ url: `${SITE_URL}/videolar` }] : []),
     ...articles.map((article) => ({
       url: `${SITE_URL}/makaleler/${article.slug || article.id}`,
-      lastModified: article.updatedAt ?? article.createdAt ?? undefined,
+      lastModified: effectiveModifiedAt(article) ?? undefined,
     })),
     ...services.map((service) => ({
       url: `${SITE_URL}/hizmetler/${service.slug || service.id}`,

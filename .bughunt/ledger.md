@@ -18,24 +18,32 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | round | targets |
 |---|---|
 | 1 | admin pages and server actions x SEC; session route x SEC |
+| 2 | `article-approval`, `publish-schedule` x BND/CONC; article dates in page, JSON-LD, Open Graph, sitemap x CONTRACT |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
 |---|---|---|---|---|---|---|
 | BH-10 | `src/app/admin/**/page.tsx` | SEC | admin pages did not verify the session themselves | high | fixed | `tests/admin-guard.test.ts` |
+| BH-11 | `lib/schema.ts`, `app/sitemap.ts`, article page | CONTRACT | approval sets `updatedAt` before `publishAt`, so scheduled articles showed "Son güncelleme", `dateModified` and `lastmod` earlier than their publish date | medium | fixed | `tests/article-dates.test.tsx` |
+| BH-12 | `ContentDetail.tsx`, `lib/schema.ts` | BND | calendar days compared in UTC instead of Europe/Istanbul | low | fixed | `tests/article-dates.test.tsx` |
 
 ## Rejected
 | candidate | reason |
 |---|---|
 | server actions without an authorization check | all 11 actions verify the session first |
 | www / legacy redirects lose the query string or miss encoded Turkish letters | checked on a local production build: correct |
+| two approvals landing on the same day | lock document serializes the transactions; covered by existing tests |
+| slot around midnight or an offset change | `slotInstant` and `nextFreeSlot` correct for all tried instants |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
 |---|---|---|
 | admin entry point relying on another component for authorization | 12 pages | `tests/admin-guard.test.ts` enumerates pages and actions |
+| raw `updatedAt` used as public modification date | 4 | `effectiveModifiedAt` |
+| ISO `slice(0, 10)` as a calendar day | 2 | `istanbulDayKey` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
 |---|---|---|---|---|---|
 | 1 | admin pages, actions, session route | 3 | 1 | 2 | 1 |
+| 2 | approval, scheduling, article dates | 4 | 2 | 2 | 0 |
