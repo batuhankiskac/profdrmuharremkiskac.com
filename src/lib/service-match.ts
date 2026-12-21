@@ -17,6 +17,12 @@ const RULES: { slug: string; pattern: RegExp }[] = [
     slug: "iv-intravenoz",
     pattern: /damar ?(dan|ici)|\biv\b|intravenoz|serum|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
+  // Mezotherapy: the specific pages first, then the parent page.
+  { slug: "lokal-lipoliz", pattern: /lipoliz|bolgesel yag/ },
+  { slug: "gidi-eritme", pattern: /\bgidi\b|cene alti yag/ },
+  { slug: "sac-mezoterapisi", pattern: /\bsac mezoterapi/ },
+  { slug: "cilt-mezoterapisi", pattern: /\bcilt mezoterapi/ },
+  { slug: "mezoterapi", pattern: /mezoterapi/ },
   { slug: "kinezyoloji", pattern: /kinezyoloji/ },
   { slug: "sibo", pattern: /sibo|ince bagirsak/ },
   { slug: "irritabl-bagirsak", pattern: /irritabl|\bibs\b|spastik kolon|kabizlik|ishal/ },
@@ -42,15 +48,16 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "hipertansiyon", pattern: /tansiyon|kan basinci/ },
   {
     slug: "kansizlik",
-    pattern: /kansizlik|anemi|hemoglobin|demir eksik|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
+    pattern: /kansizlik|\banemi|hemoglobin|demir eksik|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
   },
   {
     slug: "romatolojik",
-    pattern: /romat|otoimmun|\bgut\b|urik asit|lupus|artrit|vaskulit|sjogren|ankilozan|\bfmf\b/,
+    pattern: /\bromat|otoimmun|\bgut\b|urik asit|lupus|artrit|vaskulit|sjogren|ankilozan|\bfmf\b/,
   },
   { slug: "saglikli-kilo-verme", pattern: /kilo|obezite|zayifla/ },
   { slug: "sac-dokulmesi", pattern: /\bsac\b/ },
   { slug: "fonksiyonel-tip", pattern: /fonksiyonel|fitoterapi|beslenme/ },
+  { slug: "check-up", pattern: /\bcheck ?up/ },
 ];
 // Everything else is internal medicine.
 const FALLBACK = "dahili-hastaliklar";

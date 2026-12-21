@@ -22,6 +22,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 3 | `content-admin*.ts`, `content.ts` x STATE/ERR; `slug.ts` x STATE; `validation.ts` x BND; environment parsing x CONTRACT |
 | 4 | `markdown-media`, `ContentDetail`, `ArticlePreview`, CSP x CONTRACT; `uploads` x BND; `text.ts` x PERF; JSON-LD x SEC |
 | 5 | `AnalyticsConsent`, `contact-*` x STATE/CONTRACT; `api/olcum`, `api/session` x SEC; root 404 page x CONTRACT; redirects (local production build) |
+| 6 | `service-match`, `sister-sites`, `related` x CONTRACT/BND; `scripts/seed` x CONTRACT; mezotherapy and check-up seed data |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -42,6 +43,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-40 | `app/not-found.tsx` | CONTRACT | on unmatched URLs the "Çerez tercihleri" button did nothing and phone/WhatsApp clicks were not counted | medium | fixed | `tests/not-found.test.tsx`, e2e |
 | BH-41 | `AnalyticsConsent.tsx` | STATE | consent given in another tab loaded GTM before the consent update was written | low | fixed | e2e |
 | BH-42 | `api/olcum/route.ts` | RES | an oversized body was read before being refused | low | fixed | `tests/olcum-route.test.ts` |
+| BH-50 | `service-match.ts` | CONTRACT | no rules for the check-up and five mezotherapy services: their articles linked to internal medicine or hair loss, and the new pages listed no articles | medium | fixed | `tests/topic-match.test.ts` |
+| BH-51 | `service-match.ts` | BND | "romat" and "anemi" matched inside unrelated words (aromaterapi, hanemizde) | low | fixed | `tests/topic-match.test.ts` |
+| BH-52 | `sister-sites.ts` | BND | titles written "SIBO" (dotless capital I) never suggested SIBO Klinik | medium | fixed | `tests/topic-match.test.ts` |
+| BH-53 | `scripts/seed/seed-services.mjs` | CONTRACT | duplicate title or slug inside one seed file was not skipped | low | fixed | `tests/seed-script.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -57,6 +62,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | slow `stripMarkdown` on pathological input | only trusted admin text, capped at 20,000 characters |
 | consent banner with blocked localStorage | choice is kept in memory, no error (checked in Chromium) |
 | traffic source classification | no wrong result for the referrers and ad parameters tried in `tests/contact-stats.test.ts` |
+| seed data: slugs, ids, lengths, `[n]` references | all 14 documents consistent |
+| seed script overwriting an existing document | create-only precondition works against a fake API |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -68,6 +75,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | `process.env.X ??` fallback with blank values | 5 | `tests/firebase-env.test.ts` |
 | public page and admin preview using different Markdown rules | 2 | `lib/markdown-url.ts` shared |
 | page outside the (site) layout missing its shared parts | 1 | `tests/not-found.test.tsx` |
+| Turkish lower-casing before comparing with ASCII terms | 1 | `tests/topic-match.test.ts`; other uses fold the dotless i |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
@@ -77,3 +85,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 3 | admin reads and writes, slugs, validation, env | 7 | 5 | 2 | 0 |
 | 4 | Markdown, citations, uploads, JSON-LD, CSP | 8 | 5 | 3 | 0 |
 | 5 | consent, contact counter, 404, redirects | 5 | 3 | 2 | 0 |
+| 6 | topic matching, sister links, seeds | 6 | 4 | 2 | 0 |

@@ -1,0 +1,77 @@
+// BH-50..BH-52: topic matching for the check-up and mezotherapy services.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { sisterSiteFor } from "@/data/sister-sites";
+import { serviceForTopic } from "@/lib/service-match";
+import { isValidSlug, slugify } from "@/lib/slug";
+import { isValidDocumentId } from "@/lib/validation";
+
+type Seed = { docs: { id: string; fields: { title: string; slug: string; description: string } }[] };
+const seeds = ["services-2026-12.json", "services-2026-12-14.json", "services-2026-12-17.json"].flatMap(
+  (file) =>
+    (JSON.parse(readFileSync(new URL(`../scripts/seed/${file}`, import.meta.url), "utf8")) as Seed).docs,
+);
+const LIVE = [
+  "sac-dokulmesi-tedavisi-butuncul-yaklasim",
+  "saglikli-kilo-verme-ve-obesite-tedavisi",
+  "prp-ve-cgf-trombositten-zengin-plazma-ve-konsantre-buyume-faktoru",
+  "ozon-tedavisi-ozonterapi",
+  "tiroid-hastaliklari-tani-takip-ve-tedavisi",
+  "dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi",
+];
+const refs = (slugs: string[]) => slugs.map((slug) => ({ id: slug, slug, title: slug }));
+// Newest first, as on the site.
+const services = refs([...seeds.map((d) => d.fields.slug).reverse(), ...LIVE]);
+const match = (title: string, list = services) => serviceForTopic({ title }, list)?.slug;
+
+describe("BH-50 every seeded service matches its own topic", () => {
+  it.each(seeds.map((d) => [d.fields.title, d.fields.slug]))("%s", (title, slug) => {
+    expect(match(title)).toBe(slug);
+  });
+
+  it.each([
+    ["Mezoterapi Nedir, Kimlere Uygulanır?", "mezoterapi"],
+    ["Saç Mezoterapisi Kaç Seans Sürer?", "sac-mezoterapisi-sac-dokulmesi-tedavisi"],
+    ["Cilt Mezoterapisi ve Somon DNA", "cilt-mezoterapisi"],
+    ["Gıdı Eritme İğnesi Kalıcı mı?", "gidi-eritme-cene-alti-yag-enjeksiyonu"],
+    ["Lokal Lipoliz ile Bölgesel Yağ Eritme", "lokal-lipoliz-bolgesel-yag-eritme-mezoterapisi"],
+    ["Check-Up Kaç Yılda Bir Yapılmalı?", "check-up-kisiye-ozel-saglik-taramasi"],
+    ["Saç Dökülmesi Neden Olur?", "sac-dokulmesi-tedavisi-butuncul-yaklasim"],
+  ])("article \"%s\"", (title, slug) => {
+    expect(match(title)).toBe(slug);
+  });
+
+  it("falls back as before while the new services do not exist", () => {
+    const old = refs(LIVE);
+    expect(match("Saç Mezoterapisi Kaç Seans Sürer?", old)).toBe(LIVE[0]);
+    expect(match("Mezoterapi Nedir?", old)).toBe(LIVE.at(-1));
+  });
+});
+
+describe("BH-51 patterns do not match inside unrelated words", () => {
+  it.each(["Aromaterapi Faydalı mı?", "Hanemizde Hijyen"])("%s", (title) => {
+    expect(match(title)).toBe(LIVE.at(-1));
+  });
+});
+
+describe("BH-52 sister site by title", () => {
+  it.each(["SIBO Nedir?", "SİBO Nedir?", "Sibo testi", "Şişkinlik Neden Olur?", "İNCE BAĞIRSAK"])(
+    "%s suggests SIBO Klinik",
+    (title) => {
+      expect(sisterSiteFor(title)?.href).toBe("https://siboklinik.com");
+    },
+  );
+});
+
+describe("seed files", () => {
+  it("have valid unique ids and slugs derived from the title", () => {
+    for (const { id, fields } of seeds) {
+      expect(isValidDocumentId(id)).toBe(true);
+      expect(isValidSlug(fields.slug)).toBe(true);
+      expect(fields.slug).toBe(slugify(fields.title));
+      expect(fields.description.length).toBeLessThanOrEqual(20_000);
+    }
+    const slugs = [...seeds.map((d) => d.fields.slug), ...LIVE];
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+});

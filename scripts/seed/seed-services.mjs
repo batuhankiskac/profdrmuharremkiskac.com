@@ -106,6 +106,8 @@ for (const { id, fields } of seed.docs) {
     skipped++;
     continue;
   }
+  // Later docs of the same file are checked against this one too.
+  existing.push({ id, title: fields.title, slug: fields.slug ?? "" });
   if (dryRun) {
     console.log(`would create ${collection}/${id} -> /hizmetler/${fields.slug}`);
     continue;
