@@ -1,6 +1,7 @@
 import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
 import { effectiveModifiedAt } from "@/lib/article-status";
+import { cleanCitation } from "@/lib/markdown-media";
 import { SITE_NAME } from "@/lib/metadata";
 import { istanbulDayKey } from "@/lib/publish-schedule";
 import { SITE_URL } from "@/lib/site";
@@ -166,7 +167,7 @@ export function detailSchema({
       ...(imageUrl ? { image: imageUrl } : {}),
       ...(published ? { datePublished: published } : {}),
       ...(modified ? { dateModified: modified } : {}),
-      ...(citations.length > 0 ? { citation: citations } : {}),
+      ...(citations.length > 0 ? { citation: citations.map(cleanCitation) } : {}),
     });
   }
 

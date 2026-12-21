@@ -2,7 +2,7 @@
 // grupları (ör. wiki/Foo_(bar)) URL'nin parçası sayılır; dengesiz kapanış
 // parantezi ise cümleye aittir: "(bkz. https://x.com/a)".
 const URL_PATTERN =
-  /(https?:\/\/(?:[^\s()]|\([^\s()]*\))*(?:[^\s.,;:!?)\]}'"(]|\([^\s()]*\)))/g;
+  /(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))*(?:[^\s.,;:!?)\]}'"(<>*“”‘’«»]|\([^\s()<>]*\)))/g;
 
 export const EXTERNAL_LINK = /^https?:\/\//i;
 
@@ -14,7 +14,8 @@ export function sitePath(href: string): string | null {
   try {
     const url = new URL(href);
     if (!/^https?:$/.test(url.protocol) || !SITE_HOSTS.has(url.hostname)) return null;
-    return `${url.pathname}${url.search}${url.hash}`;
+    // "//host" would be read as another site.
+    return `${url.pathname.replace(/^\/{2,}/, "/")}${url.search}${url.hash}`;
   } catch {
     return null;
   }

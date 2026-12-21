@@ -20,6 +20,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 1 | admin pages and server actions x SEC; session route x SEC |
 | 2 | `article-approval`, `publish-schedule` x BND/CONC; article dates in page, JSON-LD, Open Graph, sitemap x CONTRACT |
 | 3 | `content-admin*.ts`, `content.ts` x STATE/ERR; `slug.ts` x STATE; `validation.ts` x BND; environment parsing x CONTRACT |
+| 4 | `markdown-media`, `ContentDetail`, `ArticlePreview`, CSP x CONTRACT; `uploads` x BND; `text.ts` x PERF; JSON-LD x SEC |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -32,6 +33,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-22 | `uploads.ts` deleteImage | ERR | without a configured bucket every delete reported failure although the document was gone | low | fixed | `tests/content-admin-storage.test.tsx` |
 | BH-23 | `validation.ts` requiredText | BND | CRLF line breaks from the browser counted twice against the length limit | low | fixed | `tests/content-admin-storage.test.tsx` |
 | BH-24 | `firebase-admin.ts`, `next.config.ts`, migration script | CONTRACT | blank server variables (as in `env-example.txt`) did not fall back to the public ones | low | fixed | `tests/firebase-env.test.ts` |
+| BH-30 | `next.config.ts` | CONTRACT | the CSP blocked `storage.googleapis.com` images that the Markdown renderer allows | medium | fixed | `tests/media-hunt.test.tsx` |
+| BH-31 | `markdown-media.ts` sitePath | BND | a doubled slash in an own-site link produced a protocol-relative address | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-32 | `ArticlePreview.tsx` | CONTRACT | phone and WhatsApp links had no address in the approval preview | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-33 | `markdown-media.ts` citationParts | BND | `>`, curly quotes and `**` after a URL became part of the link | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-34 | `schema.ts` | CONTRACT | JSON-LD citations contained raw list numbers and Markdown marks | low | fixed | `tests/media-hunt.test.tsx` |
 
 ## Rejected
 | candidate | reason |
@@ -42,6 +48,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | slot around midnight or an offset change | no defect found in review; covered by `tests/publish-schedule.test.ts` |
 | image removed when Firestore commits but the client sees an error | needs an ambiguous commit; not reproducible with fakes |
 | cached full article leaks after unscheduling | visibility is checked again at read time; covered by tests |
+| uploads: rotated, transparent, AVIF and truncated files | checked with real sharp: correct output or a clear message |
+| `<` in content closing the JSON-LD script | escaped; covered by `tests/schema.test.ts` |
+| slow `stripMarkdown` on pathological input | only trusted admin text, capped at 20,000 characters |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -51,6 +60,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | ISO `slice(0, 10)` as a calendar day | 2 | `istanbulDayKey` |
 | admin page reading through the public cache | 3 | `content-admin-read.ts` |
 | `process.env.X ??` fallback with blank values | 5 | `tests/firebase-env.test.ts` |
+| public page and admin preview using different Markdown rules | 2 | `lib/markdown-url.ts` shared |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
@@ -58,3 +68,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 1 | admin pages, actions, session route | 3 | 1 | 2 | 1 |
 | 2 | approval, scheduling, article dates | 4 | 2 | 2 | 0 |
 | 3 | admin reads and writes, slugs, validation, env | 7 | 5 | 2 | 0 |
+| 4 | Markdown, citations, uploads, JSON-LD, CSP | 8 | 5 | 3 | 0 |
