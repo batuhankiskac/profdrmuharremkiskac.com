@@ -32,6 +32,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 13 | 54 public pages in a browser (production build, fake Firestore with 25 services and 24 articles) x CONTRACT/STATE: links, headings, canonical, JSON-LD, service to article lists, no JavaScript, axe, 320 px and 400% zoom; publish moment; Firestore outage during and after a build |
 | 14 | keyboard walk, client navigation, back button, consent banner, map and video focus on desktop and mobile; axe on eight admin pages x STATE/CONTRACT |
 | 15 | independent review of the visit counter, related links, login, static pages, scripts; image uploads in a browser |
+| 16 | login, logout and session flows in a browser (auth server simulated in the browser); public output of 56 addresses compared with the original commit |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -116,6 +117,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | image with Turkish letters in its name is dropped | limitation of the test browser's locale, not of the site |
 | replaced, failed or invalid uploads | old image removed, new one cleaned up, clear messages |
 | migration script does not load `.env.local` | one-time script, stops before touching data |
+| login: non-admin, wrong password, too many attempts, disabled user, lost connection, broken session answer, stale cookie; back button after logout | clear message or correct redirect, no admin content shown |
+| titles, descriptions, canonicals, URLs, headings or content text changed by rounds 1-15 | unchanged; only dates, the topic boxes and "Bu konudaki makaleler" lists differ |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -149,3 +152,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 13 | public pages, services, build and publish timing | 6 | 2 | 4 | 0 |
 | 14 | keyboard, mobile, navigation, admin accessibility | 3 | 1 | 2 | 0 |
 | 15 | counter, related links, login, uploads | 11 | 6 | 4 | 0 |
+| 16 | login flow, SEO comparison | 0 | 0 | 0 | 0 |
