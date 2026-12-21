@@ -31,6 +31,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 12 | random-input runs of citation, Markdown-to-text, slug, YouTube, schedule and own-site link parsers x BND (differential against the real Markdown renderer) |
 | 13 | 54 public pages in a browser (production build, fake Firestore with 25 services and 24 articles) x CONTRACT/STATE: links, headings, canonical, JSON-LD, service to article lists, no JavaScript, axe, 320 px and 400% zoom; publish moment; Firestore outage during and after a build |
 | 14 | keyboard walk, client navigation, back button, consent banner, map and video focus on desktop and mobile; axe on eight admin pages x STATE/CONTRACT |
+| 15 | independent review of the visit counter, related links, login, static pages, scripts; image uploads in a browser |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -69,6 +70,12 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-120 | `/makaleler`, `/hizmetler`, `/videolar` | CONTRACT | the lists were invisible without JavaScript: the prerendered HTML kept them in a hidden element | medium | fixed | `tests/list-pages-no-js.test.tsx` |
 | BH-121 | `content.ts` | STATE | lists prerendered empty by a build without Firestore access stayed public for 5 minutes after a deployment | medium | fixed: replaced after the first visit | `tests/build-fallback.test.ts` |
 | BH-130 | `MobileCtaBar.module.css` | CONTRACT | on mobile a link reached with the keyboard could stay under the fixed call bar | low | fixed | e2e |
+| BH-140 | `contact-beacon.ts` | STATE | a link of the site opened in a new tab was counted as a second, direct visit | medium | fixed | `tests/public-hunt.test.tsx` |
+| BH-141 | `contact-beacon.ts` | STATE | a page prerendered by the browser but never shown was counted as a visit | low | fixed | `tests/public-hunt.test.tsx` |
+| BH-142 | `service-match.ts`, `sister-sites.ts` | BND | "kupa" matched inside "okupasyonel" (same class as BH-51) | low | fixed | `tests/public-hunt.test.tsx` |
+| BH-143 | `related.ts` | BND | three-letter topics (gut, B12, IBS) were ignored, so related articles were simply the newest ones | low | fixed | `tests/public-hunt.test.tsx` |
+| BH-144 | `LoginForm.tsx` | ERR | a lost connection during login was reported as wrong login details | low | fixed | `tests/public-hunt.test.tsx` |
+| BH-145 | `uploads.ts` | ERR | the message for too many pixels was never reached; the picture was called unreadable | low | fixed | `tests/public-hunt.test.tsx` |
 
 ## Rejected
 | candidate | reason |
@@ -105,6 +112,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | axe: contrast 4.37 instead of 4.5 on one small label, card link names | design choice, left unchanged |
 | content hidden after client navigation, back or quick successive clicks | none; scroll position is restored |
 | axe on admin pages | one minor note on the statistics page |
+| contact clicks before consent are replayed after a later consent | tag commands are processed in order, so they are read while consent is still denied; reported to the owner because of the privacy text |
+| image with Turkish letters in its name is dropped | limitation of the test browser's locale, not of the site |
+| replaced, failed or invalid uploads | old image removed, new one cleaned up, clear messages |
+| migration script does not load `.env.local` | one-time script, stops before touching data |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -137,3 +148,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 12 | parsers | 4 | 2 | 2 | 0 |
 | 13 | public pages, services, build and publish timing | 6 | 2 | 4 | 0 |
 | 14 | keyboard, mobile, navigation, admin accessibility | 3 | 1 | 2 | 0 |
+| 15 | counter, related links, login, uploads | 11 | 6 | 4 | 0 |

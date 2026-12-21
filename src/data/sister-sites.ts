@@ -33,7 +33,7 @@ export const SISTER_SITES: SisterSite[] = [
     href: "https://doktorhacamat.com",
     name: "Doktor Hacamat",
     topic: "Tıbbi hacamat (kupa tedavisi)",
-    keywords: /hacamat|kupa/i,
+    keywords: /hacamat|\bkupa/i,
   },
 ];
 

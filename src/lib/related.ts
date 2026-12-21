@@ -6,6 +6,7 @@ const STOP_WORDS = new Set([
   "nedir", "nedenleri", "belirtileri", "nasil", "nelerdir", "neden", "icin",
   "ile", "olan", "veya", "gibi", "kimlere", "hangi", "kadar", "zaman", "sonra",
   "once", "yapilir", "tedavisi", "tedavi", "hakkinda", "bilinmesi", "gerekenler",
+  "bir", "cok", "her", "tip", "var", "yok", "iki", "gun",
 ]);
 
 function words(text: string): Set<string> {
@@ -16,7 +17,7 @@ function words(text: string): Set<string> {
       .replace(/[̀-ͯ]/g, "")
       .replace(/ı/g, "i")
       .split(/[^a-z0-9]+/)
-      .filter((word) => word.length > 3 && !STOP_WORDS.has(word)),
+      .filter((word) => word.length >= 3 && !STOP_WORDS.has(word)),
   );
 }
 

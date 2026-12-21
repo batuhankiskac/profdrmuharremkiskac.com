@@ -8,7 +8,12 @@ import { ADMIN_HOME } from "@/data/navigation";
 import { auth } from "@/firebase/config";
 import styles from "./page.module.css";
 
-function authErrorMessage(error: unknown): string {
+const CONNECTION_ERROR =
+  "Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+
+export function authErrorMessage(error: unknown): string {
+  // fetch() reports a lost connection as a TypeError.
+  if (error instanceof TypeError) return CONNECTION_ERROR;
   const code = error instanceof FirebaseError ? error.code : "";
   switch (code) {
     case "auth/invalid-credential":
@@ -19,7 +24,7 @@ function authErrorMessage(error: unknown): string {
     case "auth/too-many-requests":
       return "Çok fazla başarısız deneme yapıldı. Lütfen biraz sonra tekrar deneyin.";
     case "auth/network-request-failed":
-      return "Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+      return CONNECTION_ERROR;
     default:
       return "Giriş başarısız. Lütfen bilgilerinizi kontrol edin.";
   }

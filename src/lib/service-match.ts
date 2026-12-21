@@ -9,7 +9,7 @@
 
 const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "ozon", pattern: /ozon/ },
-  { slug: "kupa-tedavisi-hacamat", pattern: /hacamat|kupa/ },
+  { slug: "kupa-tedavisi-hacamat", pattern: /hacamat|\bkupa/ },
   { slug: "noralterapi", pattern: /noral(?! tup)/ },
   { slug: "biorezonans", pattern: /biyorezonans|biorezonans/ },
   { slug: "prp", pattern: /\bprp\b|\bcgf\b|trombosit\w* zengin/ },

@@ -84,9 +84,24 @@ export function sendContactEvent(event: ContactEventName) {
   }
 }
 
+// A link of this site opened in a new tab continues the same visit, but the
+// new tab starts with an empty sessionStorage.
+function cameFromThisSite(): boolean {
+  try {
+    return new URL(document.referrer).hostname === window.location.hostname;
+  } catch {
+    return false;
+  }
+}
+
 // Oturumda en fazla bir kez landing gönderir.
 export function trackLandingOnce() {
-  if (memoryLanded || readStore(LANDING_KEY)) return;
+  // A page the browser loads in advance may never be shown.
+  if ((document as Document & { prerendering?: boolean }).prerendering) {
+    document.addEventListener("prerenderingchange", trackLandingOnce, { once: true });
+    return;
+  }
+  if (memoryLanded || readStore(LANDING_KEY) || cameFromThisSite()) return;
   memoryLanded = true;
   writeStore(LANDING_KEY, "1");
   sendContactEvent("landing");
