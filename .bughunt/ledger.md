@@ -24,6 +24,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 5 | `AnalyticsConsent`, `contact-*` x STATE/CONTRACT; `api/olcum`, `api/session` x SEC; root 404 page x CONTRACT; redirects (local production build) |
 | 6 | `service-match`, `sister-sites`, `related` x CONTRACT/BND; `scripts/seed` x CONTRACT; mezotherapy and check-up seed data |
 | 7 | fix diffs of rounds 1-6; admin UI, ISR and cache end to end on a production build with a fake Firestore |
+| 8 | round 7 diff; 21 malformed or incomplete documents crawled through public and admin pages; Firestore outage; malformed URLs (production build, fake Firestore) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -49,6 +50,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-52 | `sister-sites.ts` | BND | titles written "SIBO" (dotless capital I) never suggested SIBO Klinik | medium | fixed | `tests/topic-match.test.ts` |
 | BH-53 | `scripts/seed/seed-services.mjs` | CONTRACT | duplicate title or slug inside one seed file was not skipped | low | fixed | `tests/seed-script.test.ts` |
 | BH-60 | `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | the success message (with the publish date) vanished with its card, so approve, reject and undo gave no confirmation | medium | fixed | `tests/action-notice.test.tsx` |
+| BH-70 | dynamic routes | BND | an address with broken percent-encoding (e.g. `/makaleler/%FF`) answers 500 instead of 400/404 | low | open: answered by Next.js before app code runs | none |
 
 ## Rejected
 | candidate | reason |
@@ -69,6 +71,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | approve, undo, reject, edit, delete not reaching the public pages | all visible at once on a production build |
 | scheduled article not appearing after `publishAt` | appears in the page, list and sitemap |
 | regressions in the fixes of rounds 1-6 | none found |
+| missing, null or wrongly typed fields crash a page | every page rendered; sitemap lists only pages that answer 200 |
+| script in a title, body or citation executes | escaped on public and admin pages |
+| Firestore outage | detail pages show the retry screen, admin retry recovers, nothing empty is cached by the CDN for detail pages or the sitemap |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -93,3 +98,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 5 | consent, contact counter, 404, redirects | 5 | 3 | 2 | 0 |
 | 6 | topic matching, sister links, seeds | 6 | 4 | 2 | 0 |
 | 7 | fix review, admin UI end to end | 4 | 1 | 3 | 0 |
+| 8 | malformed data, outage, round 7 diff | 4 | 1 (low, open) | 3 | 0 |
