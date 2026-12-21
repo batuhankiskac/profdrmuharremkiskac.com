@@ -6,6 +6,7 @@ import { getAdminDb } from "./firebase-admin";
 import { isPublic } from "./article-status";
 import { toArticleSummary } from "./normalize";
 import { assignSlugs, baseSlug, isValidSlug, slugify } from "./slug";
+import { textVersion } from "./text-version";
 import { deleteImage, uploadImage, type UploadedImage } from "./uploads";
 import {
   assertDocumentId,
@@ -14,6 +15,9 @@ import {
 } from "./validation";
 
 export type FormState = { error?: string };
+
+const CHANGED_MEANWHILE_MESSAGE =
+  "Bu içerik, siz bu sayfayı açtıktan sonra başka bir yerde değiştirildi; kayıt yapılmadı. Yazdıklarınızı kopyalayın, sayfayı yenileyip güncel metne ekleyin.";
 
 function selectedFile(formData: FormData): File | null {
   const value = formData.get("image");
@@ -73,6 +77,16 @@ export async function saveContent(
           const snapshot = await transaction.get(reference);
           if (!snapshot.exists) throw new FormError(config.notFound);
           const data = snapshot.data()!;
+          // The text changed after this form was opened, and not by an earlier
+          // attempt of this same save.
+          const openedFrom = formData.get("version");
+          const version = (doc: DocumentData) => textVersion(config.collection, doc);
+          if (
+            typeof openedFrom === "string" &&
+            ![openedFrom, version({ ...data, ...fields })].includes(version(data))
+          ) {
+            throw new FormError(CHANGED_MEANWHILE_MESSAGE);
+          }
           const previous = currentImage(data);
           // Freeze the URL the article had before this edit (derived from the
           // previous title) the first time a slug-less doc is saved.

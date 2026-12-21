@@ -39,6 +39,7 @@ import { toArticleSummary } from "@/lib/normalize";
 import { isPublic } from "@/lib/article-status";
 import { deleteImage } from "@/lib/uploads";
 import ServicesAdminPage from "@/app/admin/hizmetler/page";
+import EditArticlePage from "@/app/admin/makaleler/duzenle/[id]/page";
 import EditServicePage from "@/app/admin/hizmetler/duzenle/[id]/page";
 import VideosAdminPage from "@/app/admin/videolar/page";
 
@@ -75,9 +76,9 @@ function fakeDb() {
   };
 }
 
-function form(fields: Record<string, string>) {
+function form(fields: Record<string, string | undefined>) {
   const data = new FormData();
-  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  for (const [key, value] of Object.entries(fields)) if (value !== undefined) data.set(key, value);
   return data;
 }
 
@@ -182,5 +183,46 @@ describe("BH-23 browser CRLF line breaks do not count twice", () => {
       summary: summary.replace("\r\n", "\n"),
       content: "x\ny",
     });
+  });
+});
+
+describe("BH-170 a form opened earlier does not overwrite newer text", () => {
+  const cases = [
+    {
+      name: "service",
+      path: "services/d1",
+      config: serviceCollection,
+      Page: EditServicePage,
+      stored: { title: "Başlık", description: "eski", summary: "unused old field" },
+      typed: { title: "Başlık", description: "eski + benim eklediğim" },
+      newer: { description: "başkasının yeni metni" },
+    },
+    {
+      name: "article",
+      path: "articles/d1",
+      config: articleCollection,
+      Page: EditArticlePage,
+      stored: { title: "Başlık", summary: "ö", content: "eski", citations: ["a", "", 5], description: "unused old field", status: "pending" },
+      typed: { title: "Başlık", summary: "ö", content: "eski + benim eklediğim", citations: "a" },
+      newer: { citations: ["a", "yeni kaynak"] },
+    },
+  ];
+
+  it.each(cases)("$name", async ({ path, config, Page, stored, typed, newer }) => {
+    store.set(path, { ...stored, createdAt: day(1) });
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "d1" }) }));
+    const hidden = html.match(/<input type="hidden" name="version" value="([^"]*)"/)?.[1] ?? "";
+    const save = () => saveContent(config, "d1", form({ ...typed, version: hidden }));
+
+    store.set(path, { ...store.get(path), ...newer });
+    expect((await save()).error).toMatch(/değiştirildi/);
+    expect(store.get(path)).toMatchObject(newer);
+
+    // A change of anything but the text (approval, image) does not block saving,
+    // and neither does repeating a save whose answer was lost.
+    store.set(path, { ...stored, createdAt: day(1), updatedAt: day(2), status: "scheduled" });
+    await expect(save()).rejects.toThrow("REDIRECT:");
+    await expect(save()).rejects.toThrow("REDIRECT:");
+    expect(store.get(path)).toMatchObject({ title: "Başlık" });
   });
 });

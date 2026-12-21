@@ -3,6 +3,7 @@ import { AdminForm } from "@/components/admin/AdminForm";
 import ServiceFields from "@/components/admin/ServiceFields";
 import { requireAdmin } from "@/lib/auth";
 import { getServiceForAdmin } from "@/lib/content-admin-read";
+import { textVersion } from "@/lib/text-version";
 import { updateService } from "../../../actions";
 
 export default async function EditServicePage({
@@ -21,6 +22,7 @@ export default async function EditServicePage({
       action={updateService.bind(null, id)}
       submitLabel="Güncelle"
     >
+      <input type="hidden" name="version" value={textVersion("services", { ...service })} />
       <ServiceFields service={service} />
     </AdminForm>
   );
