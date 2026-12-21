@@ -6,6 +6,7 @@ import {
   rejectArticleAction,
   type FormState,
 } from "@/app/admin/actions";
+import { useNoticeAction } from "./ActionNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -15,15 +16,14 @@ export function ApprovalActions({ id }: { id: string }) {
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
-  >(approveArticleAction, {});
+  >(useNoticeAction<StateWithSuccess>(approveArticleAction), {});
   const [rejectState, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
-  >(rejectArticleAction, {});
+  >(useNoticeAction<StateWithSuccess>(rejectArticleAction), {});
   const [rejectOpen, setRejectOpen] = useState(false);
   const busy = approving || rejecting;
   const error = approveState.error ?? rejectState.error;
-  const success = approveState.success ?? rejectState.success;
 
   return (
     <div className={styles.actions}>
@@ -76,11 +76,6 @@ export function ApprovalActions({ id }: { id: string }) {
       {error && (
         <p className={styles.error} role="alert">
           {error}
-        </p>
-      )}
-      {success && (
-        <p className={styles.success} role="status">
-          {success}
         </p>
       )}
     </div>

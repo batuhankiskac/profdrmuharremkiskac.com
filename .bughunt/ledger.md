@@ -23,6 +23,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 4 | `markdown-media`, `ContentDetail`, `ArticlePreview`, CSP x CONTRACT; `uploads` x BND; `text.ts` x PERF; JSON-LD x SEC |
 | 5 | `AnalyticsConsent`, `contact-*` x STATE/CONTRACT; `api/olcum`, `api/session` x SEC; root 404 page x CONTRACT; redirects (local production build) |
 | 6 | `service-match`, `sister-sites`, `related` x CONTRACT/BND; `scripts/seed` x CONTRACT; mezotherapy and check-up seed data |
+| 7 | fix diffs of rounds 1-6; admin UI, ISR and cache end to end on a production build with a fake Firestore |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -47,6 +48,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-51 | `service-match.ts` | BND | "romat" and "anemi" matched inside unrelated words (aromaterapi, hanemizde) | low | fixed | `tests/topic-match.test.ts` |
 | BH-52 | `sister-sites.ts` | BND | titles written "SIBO" (dotless capital I) never suggested SIBO Klinik | medium | fixed | `tests/topic-match.test.ts` |
 | BH-53 | `scripts/seed/seed-services.mjs` | CONTRACT | duplicate title or slug inside one seed file was not skipped | low | fixed | `tests/seed-script.test.ts` |
+| BH-60 | `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | the success message (with the publish date) vanished with its card, so approve, reject and undo gave no confirmation | medium | fixed | `tests/action-notice.test.tsx` |
 
 ## Rejected
 | candidate | reason |
@@ -64,6 +66,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | traffic source classification | no wrong result for the referrers and ad parameters tried in `tests/contact-stats.test.ts` |
 | seed data: slugs, ids, lengths, `[n]` references | all 14 documents consistent |
 | seed script overwriting an existing document | create-only precondition works against a fake API |
+| approve, undo, reject, edit, delete not reaching the public pages | all visible at once on a production build |
+| scheduled article not appearing after `publishAt` | appears in the page, list and sitemap |
+| regressions in the fixes of rounds 1-6 | none found |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -76,6 +81,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | public page and admin preview using different Markdown rules | 2 | `lib/markdown-url.ts` shared |
 | page outside the (site) layout missing its shared parts | 1 | `tests/not-found.test.tsx` |
 | Turkish lower-casing before comparing with ASCII terms | 1 | `tests/topic-match.test.ts`; other uses fold the dotless i |
+| message rendered inside an item that the action removes | 2 | `ActionNotice.tsx` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
@@ -86,3 +92,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 4 | Markdown, citations, uploads, JSON-LD, CSP | 8 | 5 | 3 | 0 |
 | 5 | consent, contact counter, 404, redirects | 5 | 3 | 2 | 0 |
 | 6 | topic matching, sister links, seeds | 6 | 4 | 2 | 0 |
+| 7 | fix review, admin UI end to end | 4 | 1 | 3 | 0 |
