@@ -17,10 +17,10 @@ const RULES: { slug: string; pattern: RegExp }[] = [
     slug: "iv-intravenoz",
     // "serum" is a drip, except in names of blood values ("serum ferritin").
     pattern:
-      /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! ferritin| demiri?\b(?! tedavi| takviye)|( \w+){1,3} (duzey|seviye|deger|yuksek|dusuk))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
+      /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! ferritin| demiri?\b(?! tedavi| takviye)|(?! (?:tedavi|takviye|uygulama|sonrasi|verilen|ile\b|icin\b))( \w+){1,3} (duzey|seviye|deger|yuksek|dusuk))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
   // Mezotherapy: the specific pages first, then the parent page.
-  { slug: "lokal-lipoliz", pattern: /lokal lipoliz|lipoliz\w* (igne|enjeksiyon|tedavi|uygulama)|bolgesel yag\w* (erit|igne|enjeksiyon)/ },
+  { slug: "lokal-lipoliz", pattern: /lokal lipoliz|lipoliz\w* (igne|enjeksiyon|tedavi|uygulama)|bolgesel yag\w* (erit|igne|enjeksiyon|(icin )?mezoterapi)/ },
   { slug: "gidi-eritme", pattern: /\bgidi\b|cene alti yag/ },
   { slug: "sac-mezoterapisi", pattern: /\bsac( \w+){0,2} mezoterapi|mezoterapi ile sac/ },
   { slug: "cilt-mezoterapisi", pattern: /\bcilt\w*( \w+)? mezoterapi|mezoterapi ile cilt/ },
@@ -56,6 +56,8 @@ const RULES: { slug: string; pattern: RegExp }[] = [
     slug: "romatolojik",
     pattern: /\bromat|otoimmun|\bgut\b|urik asit|lupus|artrit|vaskulit|sjogren|ankilozan|\bfmf\b/,
   },
+  // An article that is about lipolysis itself, not one that mentions it.
+  { slug: "lokal-lipoliz", pattern: /^lipoliz|mezolipoliz/ },
   { slug: "saglikli-kilo-verme", pattern: /kilo|obezite|zayifla/ },
   // Regional fat without a disease above.
   { slug: "lokal-lipoliz", pattern: /\blipoliz\b|bolgesel yag/ },
@@ -70,13 +72,20 @@ type Topic = { title: string; keywords?: string[] };
 type ServiceRef = { id: string; slug?: string | null; title: string };
 
 // ASCII-folded, lowercase text: "SIBO", "SİBO" and the slug "sibo" all match.
+// The separator keeps a pattern from running across two keywords.
 function text(topic: Topic): string {
   return [topic.title, ...(topic.keywords ?? [])]
-    .join(" ")
+    .map(fold)
+    .join(" | ");
+}
+
+function fold(value: string): string {
+  return value
     .replace(/[İIı]/g, "i")
     .toLocaleLowerCase("tr-TR")
     .replace(/[çğöşüâîû]/g, (ch) => "cgosuaiu"["çğöşüâîû".indexOf(ch)])
-    .replace(/[^a-z0-9]+/g, " ");
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function bySlugPrefix<T extends ServiceRef>(services: readonly T[], prefix: string): T | null {

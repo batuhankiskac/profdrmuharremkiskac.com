@@ -34,6 +34,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 15 | independent review of the visit counter, related links, login, static pages, scripts; image uploads in a browser |
 | 16 | login, logout and session flows in a browser (auth server simulated in the browser); public output of 56 addresses compared with the original commit |
 | 17 | editing the same record in two tabs; stale admin forms after client navigation |
+| 18 | independent review of the changes made in rounds 10-15 (side effects) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -79,6 +80,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-144 | `LoginForm.tsx` | ERR | a lost connection during login was reported as wrong login details | low | fixed | `tests/public-hunt.test.tsx` |
 | BH-145 | `uploads.ts` | ERR | the message for too many pixels was never reached; the picture was called unreadable | low | fixed | `tests/public-hunt.test.tsx` |
 | BH-170 | `content-admin.ts`, edit pages | CONC | saving a form opened earlier silently replaced newer text saved in another tab or by another admin | medium | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-180 | `related.ts` | BND | three-letter filler words (kaç, iyi, yan) and suffixes after an apostrophe outranked the topic (side effect of BH-143) | medium | fixed | `tests/public-hunt.test.tsx` |
+| BH-181 | `service-match.ts` | BND | some drip, lipolysis and regional fat articles lost their treatment page; two keywords could be read as one phrase (side effects of BH-90) | medium | fixed | `tests/topic-match.test.ts` |
+| BH-182 | `contact-stats.ts` | STATE | a phone or WhatsApp click in a new tab opened from the ad landing page was counted as direct (rest of BH-140) | low | fixed | `tests/public-hunt.test.tsx` |
+| BH-183 | `markdown-media.ts` | BND | citations with brackets in the link text, a link title or `<address>` still showed Markdown signs (rest of BH-110) | low | fixed | `tests/media-hunt.test.tsx` |
+| BH-184 | `settle.ts` | ERR | after a new deployment the message only advised trying again, which cannot work | low | fixed | `tests/admin-failed-save.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -122,6 +128,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | login: non-admin, wrong password, too many attempts, disabled user, lost connection, broken session answer, stale cookie; back button after logout | clear message or correct redirect, no admin content shown |
 | titles, descriptions, canonicals, URLs, headings or content text changed by rounds 1-15 | unchanged; only dates, the topic boxes and "Bu konudaki makaleler" lists differ |
 | admin list or edit form shows old text after a save, client navigation or back/forward | always current |
+| new tabs opened from deeper pages after an ad visit count as direct clicks | would need a source shared between tabs, i.e. stored for longer than the visit; left as it is |
+| server actions, redirects, build fallback, image metadata, list pages after rounds 10-15 | no defect found |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -157,3 +165,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 15 | counter, related links, login, uploads | 11 | 6 | 4 | 0 |
 | 16 | login flow, SEO comparison | 0 | 0 | 0 | 0 |
 | 17 | concurrent and stale edits | 1 | 1 | 0 | 0 |
+| 18 | side effects of rounds 10-15 | 7 | 5 | 1 | 0 |

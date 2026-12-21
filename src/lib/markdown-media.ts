@@ -5,7 +5,8 @@ const URL_PATTERN =
   /(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\)|<[^\s<>]*>)*(?:[^\s.,;:!?)\]}'"(<>*“”‘’«»]|\([^\s()<>]*\)))/g;
 
 // "[Rapor](https://...)": both address and text of a Markdown link.
-const MARKDOWN_LINK = /\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g;
+const MARKDOWN_LINK =
+  /\[((?:[^[\]]|\[[^[\]]*\])+)\]\(<?(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+)>?(?:\s+"[^"]*")?\)/g;
 
 export const EXTERNAL_LINK = /^https?:\/\//i;
 

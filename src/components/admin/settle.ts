@@ -14,7 +14,7 @@ export async function settle<State extends FormState>(
     console.error("Admin işlemi başarısız:", error);
     return {
       error:
-        "Sunucudan yanıt alınamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+        "Sunucudan yanıt alınamadı. Bağlantınızı kontrol edip tekrar deneyin. Sorun sürerse yazdıklarınızı kopyalayıp sayfayı yenileyin.",
     };
   }
 }

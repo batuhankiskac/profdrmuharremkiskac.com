@@ -7,6 +7,7 @@ const STOP_WORDS = new Set([
   "ile", "olan", "veya", "gibi", "kimlere", "hangi", "kadar", "zaman", "sonra",
   "once", "yapilir", "tedavisi", "tedavi", "hakkinda", "bilinmesi", "gerekenler",
   "bir", "cok", "her", "tip", "var", "yok", "iki", "gun",
+  "kac", "iyi", "yan", "kan", "etkileri", "olmali", "seans", "surer",
 ]);
 
 function words(text: string): Set<string> {
@@ -16,6 +17,8 @@ function words(text: string): Set<string> {
       .normalize("NFKD")
       .replace(/[̀-ͯ]/g, "")
       .replace(/ı/g, "i")
+      // "SIBO'nun" is the word "sibo".
+      .replace(/['’][a-z]+/g, "")
       .split(/[^a-z0-9]+/)
       .filter((word) => word.length >= 3 && !STOP_WORDS.has(word)),
   );

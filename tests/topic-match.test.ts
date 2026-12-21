@@ -125,3 +125,29 @@ describe("BH-90 a treatment word does not take over an article on a disease", ()
     expect(match(title, all)).toMatch(slug);
   });
 });
+
+describe("BH-181 treatment articles keep their treatment page", () => {
+  const all = refs([...services.map((s) => s.slug), "iv-intravenoz-damar-ici", "kansizlik"]);
+  it.each([
+    ["Serum Tedavisi Vitamin Düşüklüğünde İşe Yarar mı?", /^iv/],
+    ["Serum Tedavisi Enerji Seviyesini Artırır mı?", /^iv/],
+    ["Serum ile Enerji Düzeyi Artar mı?", /^iv/],
+    ["Yorgunluk İçin Serum Tedavisi: B12 Düşüklüğü", /^iv/],
+    ["Serum B12 Düzeyi Kaç Olmalı?", /^kansizlik/],
+    ["Lipolizin Yan Etkileri", /^lokal/],
+    ["Mezolipoliz Nedir?", /^lokal/],
+    ["Lipoliz Kilo Verdirir mi?", /^lokal/],
+    ["Bölgesel Yağlanma İçin Mezoterapi", /^lokal/],
+    ["Bölgesel Yağ Mezoterapisi", /^lokal/],
+  ])("%s", (title, slug) => {
+    expect(match(title, all)).toMatch(slug);
+  });
+
+  it("does not read two keywords as one phrase", () => {
+    const topic = {
+      title: "Mezoterapi Nedir?",
+      keywords: ["mezoterapi", "saç dökülmesi", "mezoterapi tedavisi"],
+    };
+    expect(serviceForTopic(topic, all)?.slug).toBe("mezoterapi");
+  });
+});

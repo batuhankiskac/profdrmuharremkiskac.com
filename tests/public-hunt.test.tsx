@@ -95,3 +95,26 @@ it("BH-145 a picture with too many pixels gets the matching message", async () =
   const file = new File([new Uint8Array(bytes)], "foto.jpg", { type: "image/jpeg" });
   await expect(uploadImage(file, "articles")).rejects.toThrow("çözünürlüğü çok yüksek");
 });
+
+describe("BH-180 short filler words do not decide which articles are related", () => {
+  it.each([
+    ["Kolesterol Kaç Olmalı?", "Kolesterol Nasıl Düşürülür?", "Tansiyon Kaç Olmalı?"],
+    ["Ozon Tedavisi Kaç Seans Sürer?", "Ozon Tedavisi Kimlere Uygulanır?", "PRP Kaç Seans Sürer?"],
+    ["SIBO'nun Belirtileri", "SIBO Diyeti", "Haşimoto\u2019nun Belirtileri"],
+    ["Metforminin Yan Etkileri", "Metformin ve metforminin kullanımı", "Statinlerin Yan Etkileri"],
+  ])("%s", (title, sameTopic, other) => {
+    const all = [other, sameTopic].map((t, id) => ({ id: String(id), title: t }));
+    expect(relatedArticles({ id: "x", title }, all)[0].title).toBe(sameTopic);
+  });
+});
+
+it("BH-182 a click in a new tab opened from the ad landing page belongs to the ad", async () => {
+  vi.resetModules();
+  const { sent } = browser(
+    "https://profdrmuharremkiskac.com/?gclid=SECRET&gad_campaignid=55",
+  );
+  (await import("@/lib/contact-beacon")).sendContactEvent("phone");
+  expect(sent).toMatchObject([{ event: "phone", source: "ads", campaign: "55" }]);
+  expect(JSON.stringify(sent)).not.toContain("SECRET");
+  vi.unstubAllGlobals();
+});

@@ -41,6 +41,8 @@ describe("BH-100 failed saves keep the form", () => {
       throw new TypeError("Failed to fetch");
     });
     expect(state.error).toMatch(/bağlantı/i);
+    // After a new deployment only a reload helps (BH-184).
+    expect(state.error).toMatch(/kopyalayıp sayfayı yenileyin/);
   });
 
   it("the redirect after a successful save still happens", async () => {

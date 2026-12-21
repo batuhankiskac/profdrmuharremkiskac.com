@@ -44,7 +44,8 @@ export function isBotUserAgent(userAgent: string | null | undefined): boolean {
 
 // Landing URL'sinden trafik kaynağını sınıflandırır. gclid/gbraid/wbraid
 // değerleri asla okunmaz; yalnız kampanya kimliği (rakam) döner.
-// currentHost verilirse sitenin kendi sayfasından gelen referrer doğrudan sayılır.
+// currentHost verilirse sitenin kendi sayfasından gelen referrer, o sayfanın
+// adresinde reklam parametresi yoksa doğrudan sayılır.
 export function classifySource(
   search: string,
   referrer: string,
@@ -59,8 +60,12 @@ export function classifySource(
   }
   if (!referrer) return { source: "direct" };
   try {
-    const host = bareHost(new URL(referrer).hostname);
-    if (currentHost && host === bareHost(currentHost)) return { source: "direct" };
+    const from = new URL(referrer);
+    const host = bareHost(from.hostname);
+    if (currentHost && host === bareHost(currentHost)) {
+      // A new tab opened from the ad's landing page still belongs to the ad.
+      return classifySource(from.search, "");
+    }
     if ((SISTER_HOSTS as readonly string[]).includes(host)) return { source: "sister" };
     if (SEARCH_HOST.test(host)) return { source: "organic" };
     if (SOCIAL_HOST.test(host)) return { source: "social" };
