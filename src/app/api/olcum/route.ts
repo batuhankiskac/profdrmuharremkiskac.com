@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!isSameOrigin(request)) return noContent();
     if (isBotUserAgent(request.headers.get("user-agent"))) return noContent();
+    if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return noContent();
     const text = await request.text();
     if (text.length > MAX_BODY_BYTES) return noContent();
     const payload = validatePayload(JSON.parse(text));

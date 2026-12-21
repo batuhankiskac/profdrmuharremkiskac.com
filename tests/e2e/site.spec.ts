@@ -146,6 +146,33 @@ test("kabul edilene kadar GTM betiği eklenmez, kabulden sonra eklenir", async (
   await expect(gtmScript).toHaveCount(1);
 });
 
+test("BH-40 eşleşmeyen adreste çerez tercihleri açılır", async ({ page }) => {
+  await page.goto("/olmayan-sayfa");
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  await expect(page.getByRole("dialog", { name: "Çerez tercihleri" })).toBeVisible();
+});
+
+test("BH-41 diğer sekmede izin güncellemesi GTM'den önce yazılır", async ({
+  context,
+  page,
+}) => {
+  await context.route(/googletagmanager\.com/, (route) => route.abort());
+  const other = await context.newPage();
+  await other.goto("/hakkinda");
+  await expect(other.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  await page.goto("/iletisim");
+  await page.getByRole("button", { name: "Kabul Et" }).click();
+  await expect(other.locator('script[src*="gtm.js"]')).toHaveCount(1);
+  const order = await other.evaluate(() =>
+    (window.dataLayer ?? []).map((entry) => {
+      const item = entry as { event?: string } & ArrayLike<unknown>;
+      return item.event ?? `${item[0]}:${item[1]}`;
+    }),
+  );
+  expect(order.indexOf("consent:update")).toBeGreaterThan(-1);
+  expect(order.indexOf("consent:update")).toBeLessThan(order.indexOf("gtm.js"));
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/hizmetler");
   if (isMobile) {
