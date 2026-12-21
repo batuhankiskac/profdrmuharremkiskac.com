@@ -240,10 +240,3 @@ export const getArticle = cache(
     return article && isPublic(article, new Date()) ? article : null;
   },
 );
-
-export const getService = cache(
-  async (id: string): Promise<Service | null> => {
-    const services = await getServices();
-    return services.find((service) => service.id === id) ?? null;
-  },
-);

@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { ContentCollectionConfig } from "./content-collections";
 import { getAdminDb } from "./firebase-admin";
-import { baseSlug, isValidSlug, slugify } from "./slug";
+import { isPublic } from "./article-status";
+import { toArticleSummary } from "./normalize";
+import { assignSlugs, baseSlug, isValidSlug, slugify } from "./slug";
 import { deleteImage, uploadImage, type UploadedImage } from "./uploads";
 import {
   assertDocumentId,
@@ -118,6 +120,27 @@ export async function saveContent(
   redirect(config.listPath);
 }
 
+// Public slugs of same-titled documents are numbered by age (x, x-2, ...), so
+// removing one would renumber the rest. Returns the slugs to store so every
+// remaining public URL stays where it is.
+function slugsToFreeze(
+  docs: { id: string; data: () => DocumentData }[],
+  deletedId: string,
+): Map<string, string> {
+  const now = new Date();
+  const listed = docs
+    .map((doc) => toArticleSummary(doc.id, doc.data()))
+    .filter((item) => isPublic(item, now));
+  const before = assignSlugs(listed);
+  const after = assignSlugs(listed.filter((item) => item.id !== deletedId));
+  return new Map(
+    [...after]
+      .filter(([id, slug]) => before.get(id) !== slug)
+      .map(([id]) => [id, before.get(id)!] as const)
+      .filter(([, slug]) => isValidSlug(slug)),
+  );
+}
+
 // Silme hataları da kaydetme işlemleriyle aynı biçimde (Türkçe mesajlı FormState)
 // döner; admin arayüzü bunu gösterebilir.
 export async function deleteContent(
@@ -127,11 +150,25 @@ export async function deleteContent(
   try {
     const docId = assertDocumentId(id);
     const db = database();
-    const reference = db.collection(config.collection).doc(docId);
+    const collectionRef = db.collection(config.collection);
+    const reference = collectionRef.doc(docId);
     const previous = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(reference);
       if (!snapshot.exists) return null;
+      const frozen = config.stableSlug
+        ? slugsToFreeze(
+            (
+              await transaction.get(
+                collectionRef.select("title", "slug", "status", "createdAt", "publishAt"),
+              )
+            ).docs,
+            docId,
+          )
+        : new Map<string, string>();
       transaction.delete(reference);
+      for (const [id, slug] of frozen) {
+        transaction.update(collectionRef.doc(id), { slug });
+      }
       return currentImage(snapshot.data()!);
     });
     // Belge silindikten sonra etiket hemen güncellenir; görsel silme hatası

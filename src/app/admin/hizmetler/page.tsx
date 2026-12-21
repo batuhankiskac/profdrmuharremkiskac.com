@@ -1,11 +1,11 @@
 import AdminContentList from "@/components/admin/AdminContentList";
 import { requireAdmin } from "@/lib/auth";
-import { getServices } from "@/lib/content";
+import { listAllServices } from "@/lib/content-admin-read";
 import { deleteService } from "../actions";
 
 export default async function ServicesAdminPage() {
   await requireAdmin();
-  const services = await getServices();
+  const services = await listAllServices();
   return (
     <AdminContentList
       title="Hizmetler"

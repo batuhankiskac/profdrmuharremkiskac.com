@@ -19,6 +19,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 |---|---|
 | 1 | admin pages and server actions x SEC; session route x SEC |
 | 2 | `article-approval`, `publish-schedule` x BND/CONC; article dates in page, JSON-LD, Open Graph, sitemap x CONTRACT |
+| 3 | `content-admin*.ts`, `content.ts` x STATE/ERR; `slug.ts` x STATE; `validation.ts` x BND; environment parsing x CONTRACT |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -26,6 +27,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-10 | `src/app/admin/**/page.tsx` | SEC | admin pages did not verify the session themselves | high | fixed | `tests/admin-guard.test.ts` |
 | BH-11 | `lib/schema.ts`, `app/sitemap.ts`, article page | CONTRACT | approval sets `updatedAt` before `publishAt`, so scheduled articles showed "Son güncelleme", `dateModified` and `lastmod` earlier than their publish date | medium | fixed | `tests/article-dates.test.tsx` |
 | BH-12 | `ContentDetail.tsx`, `lib/schema.ts` | BND | calendar days compared in UTC instead of Europe/Istanbul | low | fixed | `tests/article-dates.test.tsx` |
+| BH-20 | admin service and video pages | STATE | the edit form was filled from the public data cache; saving could write outdated text back over newer text | medium | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-21 | `content-admin.ts` deleteContent | STATE | deleting one of several same-titled documents renumbered the others, so a live `-2` URL became a 404 | medium | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-22 | `uploads.ts` deleteImage | ERR | without a configured bucket every delete reported failure although the document was gone | low | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-23 | `validation.ts` requiredText | BND | CRLF line breaks from the browser counted twice against the length limit | low | fixed | `tests/content-admin-storage.test.tsx` |
+| BH-24 | `firebase-admin.ts`, `next.config.ts`, migration script | CONTRACT | blank server variables (as in `env-example.txt`) did not fall back to the public ones | low | fixed | `tests/firebase-env.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -33,7 +39,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | server actions without an authorization check | all 11 actions verify the session first |
 | www / legacy redirects lose the query string or miss encoded Turkish letters | checked on a local production build: correct |
 | two approvals landing on the same day | lock document serializes the transactions; covered by existing tests |
-| slot around midnight or an offset change | `slotInstant` and `nextFreeSlot` correct for all tried instants |
+| slot around midnight or an offset change | no defect found in review; covered by `tests/publish-schedule.test.ts` |
+| image removed when Firestore commits but the client sees an error | needs an ambiguous commit; not reproducible with fakes |
+| cached full article leaks after unscheduling | visibility is checked again at read time; covered by tests |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -41,9 +49,12 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | admin entry point relying on another component for authorization | 12 pages | `tests/admin-guard.test.ts` enumerates pages and actions |
 | raw `updatedAt` used as public modification date | 4 | `effectiveModifiedAt` |
 | ISO `slice(0, 10)` as a calendar day | 2 | `istanbulDayKey` |
+| admin page reading through the public cache | 3 | `content-admin-read.ts` |
+| `process.env.X ??` fallback with blank values | 5 | `tests/firebase-env.test.ts` |
 
 ## Yield
 | round | units | findings | confirmed | rejected | critical |
 |---|---|---|---|---|---|
 | 1 | admin pages, actions, session route | 3 | 1 | 2 | 1 |
 | 2 | approval, scheduling, article dates | 4 | 2 | 2 | 0 |
+| 3 | admin reads and writes, slugs, validation, env | 7 | 5 | 2 | 0 |

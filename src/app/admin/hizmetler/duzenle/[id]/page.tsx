@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AdminForm } from "@/components/admin/AdminForm";
 import ServiceFields from "@/components/admin/ServiceFields";
 import { requireAdmin } from "@/lib/auth";
-import { getService } from "@/lib/content";
+import { getServiceForAdmin } from "@/lib/content-admin-read";
 import { updateService } from "../../../actions";
 
 export default async function EditServicePage({
@@ -12,7 +12,7 @@ export default async function EditServicePage({
 }) {
   await requireAdmin();
   const { id } = await params;
-  const service = await getService(id);
+  const service = await getServiceForAdmin(id);
   if (!service) notFound();
 
   return (
