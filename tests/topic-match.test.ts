@@ -20,8 +20,11 @@ const LIVE = [
   "dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi",
 ];
 const refs = (slugs: string[]) => slugs.map((slug) => ({ id: slug, slug, title: slug }));
+// This service was removed from the site; its rules stay for the day it returns.
+const REMOVED = "lokal-lipoliz-bolgesel-yag-eritme-mezoterapisi";
 // Newest first, as on the site.
-const services = refs([...seeds.map((d) => d.fields.slug).reverse(), ...LIVE]);
+const current = refs([...seeds.map((d) => d.fields.slug).reverse(), ...LIVE]);
+const services = [...current, ...refs([REMOVED])];
 const match = (title: string, list = services) => serviceForTopic({ title }, list)?.slug;
 
 describe("BH-50 every seeded service matches its own topic", () => {
@@ -78,6 +81,16 @@ describe("BH-52 sister site by title", () => {
       expect(sisterSiteFor(title)?.href).toBe("https://siboklinik.com");
     },
   );
+});
+
+describe("removed lokal lipoliz service", () => {
+  it.each(["Bölgesel Yağ Mezoterapisi", "Bölgesel Yağ Azaltmada Mezoterapi"])("%s", (title) => {
+    expect(match(title, current)).toBe("mezoterapi");
+  });
+
+  it("is not linked or seeded again", () => {
+    expect(JSON.stringify(seeds)).not.toContain(REMOVED);
+  });
 });
 
 describe("seed files", () => {
