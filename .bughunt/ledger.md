@@ -41,6 +41,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 22 | independent hunt: motion, menu, consent, print, high contrast, redirects, odd stored data, contract with makale-studio |
 | 23 | the admin panel on a phone over weeks of use; text pasted from Word, WhatsApp and chats |
 | 24 | seed and migration scripts, crawler view, outages, API routes (executed against fakes) |
+| 25 | independent review of the changes made in rounds 21-23 |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -114,6 +115,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-240 | `seed-services.mjs` | ERR | a mistyped `--dry-run` wrote for real; a dry run without a token did not say that existing services are unchecked; titles differing only in punctuation were added twice | low | fixed | `tests/seed-script.test.ts` |
 | BH-241 | `migrate-image-fields.mjs` | STATE | the migration marked every migrated page as edited today | low | fixed | run against a fake |
 | BH-242 | `sitemap.ts` | PERF | during an outage the sitemap waited for two timeouts in a row | low | fixed | - |
+| BH-250 | `markdown-plugins.ts`, `text.ts` | BND | "7. günde ... 10. günde ... 14. günde" was shown as 7, 8, 9; sentences with an ordinal were still numbered as steps of an unrelated list (rest of BH-231) | high | fixed | `tests/pasted-text.test.tsx` |
+| BH-251 | `validation.ts` | BND | direction marks and leading no-break spaces in pasted text broke links and lists (rest of BH-232) | low | fixed | `tests/pasted-text.test.tsx` |
+| BH-252 | `markdown-plugins.ts` | BND | footnotes and reference links were lost in a block that starts with `<br>` (side effect of BH-211) | low | fixed | `tests/pasted-text.test.tsx` |
+| BH-253 | `ActionNotice.tsx`, `ApprovalActions.tsx` | STATE | a finished approval interrupted typing in another reject note; on a very slow connection the pause ended before the card was gone (side effects of BH-230) | medium | fixed | browser run |
 
 ## Rejected
 | candidate | reason |
@@ -210,3 +215,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 22 | print, accessibility modes, contract | 4 | 4 | 0 | 0 |
 | 23 | admin on a phone, pasted text | 7 | 6 | 1 | 0 |
 | 24 | scripts, crawler, outages | 6 | 3 | 2 | 0 |
+| 25 | side effects of rounds 21-23 | 6 | 6 | 0 | 0 |

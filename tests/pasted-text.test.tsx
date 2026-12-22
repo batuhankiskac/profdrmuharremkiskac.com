@@ -70,3 +70,63 @@ it("BH-234 pasted bullets become a list and an indented paragraph stays text", (
   expect(html).toMatch(/<ul>\s*<li>Su için<\/li>\s*<li>Yürüyün<\/li>\s*<\/ul>/);
   expect(html).toContain("<p>Girintili paragraf</p>");
 });
+
+// Text as a visitor reads it: list numbers come from CSS, so they are added here.
+function visible(markdown: string): string {
+  return render(markdown)
+    .replace(/[\s\S]*?<div class="[^"]*prose[^"]*">/, "")
+    .replace(/<\/div>[\s\S]*/, "")
+    .replace(/<ol(?: start="(\d+)")?>([\s\S]*?)<\/ol>/g, (_, start, items: string) => {
+      let number = Number(start ?? 1);
+      return items.replace(/<li>/g, () => `<li>${number++}. `);
+    })
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+describe("BH-250 numbers are shown as written", () => {
+  it.each([
+    "7. günde kontrole gelin.\n\n10. günde dikişler alınır.\n\n14. günde spora dönülür.",
+    "1. gün ilk doz\n3. gün ikinci doz\n7. gün üçüncü doz",
+    "2023. yılında başladı.\n\n1. A\n2. B",
+    "1. A\n2. B\n\n1. derece akrabalarda risk artar.",
+    "1. Aç gelin\n2. Su için\n3. İlaçları getirin\n\nGebelikte:\n\n2. trimesterde yapılır.",
+    "1. Ölçün\n\nAra metin.\n\n2. Kaydedin\n\nAra metin.\n\n3. Gösterin",
+    "- Madde\n  2. trimesterde artırın",
+  ])("%j", (markdown) => {
+    expect(visible(markdown)).toBe(markdown.replace(/^\s*- /gm, "").replace(/\s+/g, " "));
+  });
+
+  it("a sentence is not a step of a list elsewhere in the text", () => {
+    const text = "1. Aç gelin\n2. Su için\n3. Uyuyun\n\n## Gebelikte\n\n2. trimesterde yapılır.";
+    expect(render(text)).toContain("<p>2. trimesterde yapılır.</p>");
+    expect(excerpt(text)).toBe("Aç gelin Su için Uyuyun Gebelikte 2. trimesterde yapılır.");
+    expect(excerpt("- Süt için\n\n2. trimesterde artırın")).toBe("Süt için 2. trimesterde artırın");
+  });
+
+  it("lists numbered 1. 1. 1. still count", () => {
+    expect(visible("1. A\n1. B\n1. C")).toBe("1. A 2. B 3. C");
+  });
+});
+
+it("BH-251 direction marks and leading no-break spaces are cleaned too", () => {
+  const { content } = save({
+    content: "https://a.b/c\u200e son\n\n[Arayın](tel:\u202a+90532\u202c)\n\n\u00a0\u00a0- bir\n\u00a0\u00a0- iki",
+  });
+  const html = render(content);
+  expect(html).toContain('href="https://a.b/c"');
+  expect(html).toContain('href="tel:+90532"');
+  expect(html).toMatch(/<li>bir<\/li>\s*<li>iki<\/li>/);
+});
+
+it("BH-251 the length limit holds after pasted bullets were converted", () => {
+  expect(() => save({ content: "•x\n".repeat(33_000) })).toThrow("en fazla");
+});
+
+it("BH-252 a block after <br> keeps its footnotes and reference links", () => {
+  const html = render("<br>\nMetin[^1] ve [kaynak][k].\n\n[^1]: Dipnot metni\n\n[k]: https://a.b/c");
+  expect(html).toContain("Dipnot metni");
+  expect(html).toContain('href="https://a.b/c"');
+  expect(html).not.toContain("[^1]");
+});

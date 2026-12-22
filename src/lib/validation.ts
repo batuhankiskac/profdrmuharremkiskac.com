@@ -55,13 +55,14 @@ function assertWithinLimit(name: string, value: string, maxLength: number) {
 }
 
 // Text pasted from Word, WhatsApp or a chat brings invisible characters (soft
-// hyphen, zero-width space, BOM) that end up in addresses and links, and
+// hyphen, zero-width space, direction marks) that end up in addresses and links, and
 // no-break spaces that keep "##" or "-" from being read as Markdown. The
 // zero-width joiner stays: emoji need it.
 function cleanPasted(value: string): string {
   return value
     .replace(/\r\n?/g, "\n")
-    .replace(/[\u00AD\u200B\u2060\uFEFF]/g, "")
+    .replace(/[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
+    .replace(/^[ \t\u00A0]+/gm, (indent) => indent.replace(/\u00A0/g, " "))
     .replace(/^([ \t]*(?:#{1,6}|[-*+]|\d+[.)]))\u00A0+/gm, "$1 ");
 }
 
@@ -87,10 +88,12 @@ export function requiredMarkdown(
   name: string,
   maxLength: number,
 ): string {
-  return requiredText(formData, name, maxLength).replace(
+  const value = requiredText(formData, name, maxLength).replace(
     /^([ \t]*)[•●▪‣◦][ \t\u00A0]*(?=\S)/gm,
     "$1- ",
   );
+  assertWithinLimit(name, value, maxLength);
+  return value;
 }
 
 // Önce satırlara ayrılır, sonra temizlenmiş satırların toplam uzunluğu sınanır.

@@ -7,15 +7,32 @@ function withoutHidden(markdown: string): string {
 }
 
 // "2. trimesterde ..." is a sentence and keeps its number; list numbers go.
-// Same rule as ordinalSentences() in markdown-plugins.ts.
+// Same idea as writtenNumbers() in markdown-plugins.ts.
 function withoutListNumbers(markdown: string): string {
-  const pattern = /^\s*(\d+)[.)]\s+/gm;
-  const numbers = new Set([...markdown.matchAll(pattern)].map((m) => Number(m[1])));
-  return markdown.replace(pattern, (marker, digits, offset: number) => {
-    const number = Number(digits);
-    const afterItem = /(?:^|\n)\s*[-*+]\s[^\n]*\n$/.test(markdown.slice(0, offset));
-    return afterItem || numbers.has(number - 1) || numbers.has(number + 1) ? "" : marker;
+  const markers = [...markdown.matchAll(/^[ \t]*(\d+)[.)][ \t]+(?=(\S))/gm)].map((match) => ({
+    number: Number(match[1]),
+    start: match.index,
+    end: match.index + match[0].length,
+    small: /\p{Ll}/u.test(match[2]),
+  }));
+  let result = "";
+  let position = 0;
+  markers.forEach((marker, index) => {
+    const isStepAfter = (a?: typeof marker, b?: typeof marker) => {
+      if (!a || !b) return false;
+      const between = markdown.slice(a.end, b.start);
+      const adjacent = !/\n\s*\S/.test(between);
+      if (adjacent && a.number === b.number) return true;
+      return b.number === a.number + 1 && (adjacent || (!marker.small && !/^#{1,6}\s/m.test(between)));
+    };
+    const isListItem =
+      isStepAfter(markers[index - 1], marker) ||
+      isStepAfter(marker, markers[index + 1]) ||
+      /(?:^|\n)[ \t]*[-*+][ \t][^\n]*\n$/.test(markdown.slice(position, marker.start));
+    result += markdown.slice(position, isListItem ? marker.start : marker.end);
+    position = marker.end;
   });
+  return result + markdown.slice(position);
 }
 
 export function stripMarkdown(markdown: string): string {

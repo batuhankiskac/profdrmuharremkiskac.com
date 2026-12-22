@@ -23,7 +23,8 @@ export function ApprovalActions({ id }: { id: string }) {
   >(useNoticeAction<StateWithSuccess>(rejectArticleAction), {});
   const [rejectOpen, setRejectOpen] = useState(false);
   const { paused } = useContext(NoticeContext);
-  const busy = approving || rejecting || paused;
+  const running = approving || rejecting;
+  const busy = running || paused;
   const error = approveState.error ?? rejectState.error;
 
   // onSubmit instead of a form action: React resets the form after an action,
@@ -68,7 +69,7 @@ export function ApprovalActions({ id }: { id: string }) {
             name="note"
             rows={3}
             placeholder="Neden reddedildiğini kısaca yazabilirsiniz."
-            disabled={busy}
+            disabled={running}
           />
           <SubmitButton
             className={styles.confirmReject}
