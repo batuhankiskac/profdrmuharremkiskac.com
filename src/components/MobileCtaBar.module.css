@@ -30,7 +30,8 @@
   height: 1.15em;
 }
 
-@media (max-width: 1024px) {
+/* "screen": a printed page is this narrow too and would repeat the bar. */
+@media screen and (max-width: 1024px) {
   /* Çubuğun yüksekliği; alt bilgi ve çerez bandı bunun üstünde kalır. */
   :global(body) {
     --mobile-bar-h: calc(72px + env(safe-area-inset-bottom, 0px));

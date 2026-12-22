@@ -38,6 +38,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 19 | mutation testing of 14 `src/lib` modules and the proxy (run outside the repo) |
 | 20 | rendering of difficult Markdown (tables, footnotes, HTML, long words) on public pages and in the admin preview, 320-1280 px |
 | 21 | independent review of the changes made in rounds 15-20 |
+| 22 | independent hunt: motion, menu, consent, print, high contrast, redirects, odd stored data, contract with makale-studio |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -98,6 +99,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-212 | `text.ts` | BND | comments and footnote marks appeared in excerpts and meta descriptions | low | fixed | `tests/markdown-render.test.tsx` |
 | BH-213 | `service-match.ts` | BND | inflected forms of "saç", more blood values and eye pressure led to the wrong service | low | fixed | `tests/topic-match.test.ts` |
 | BH-214 | `content-admin.ts` | CONC | after a save whose answer was lost, the message about newer text named only other tabs | low | message corrected | - |
+| BH-220 | `MobileCtaBar`, `AnalyticsConsent`, site layout | STATE | call bar, cookie card and skip link covered text on every printed page | medium | fixed | e2e |
+| BH-221 | `Header.module.css` | BND | the mobile menu button was invisible in high contrast mode | low | fixed | e2e |
+| BH-222 | `AnalyticsConsent.tsx` | STATE | the cookie dialog stayed open over the privacy page it links to | low | fixed | e2e |
+| BH-223 | article page metadata | STATE | after editing the title or summary of a generated article, the search title and description keep the old generated text; the form does not show them | medium | open: changes page titles, question to the owner | - |
 
 ## Rejected
 | candidate | reason |
@@ -147,6 +152,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | other survivors | equivalent or cosmetic changes |
 | other HTML tags are shown as text | intended: HTML from content is never rendered |
 | accepting a changed second save after a lost answer | needs an extra field in the shared Firestore documents; nothing is lost, the admin copies and reloads |
+| redirects with encoded addresses and query strings, odd titles and summaries, 308 records in the admin list, consent with the back/forward cache | correct |
+| cover images on `storage.googleapis.com` do not load | only if makale-studio writes such addresses; no sign of it |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -186,3 +193,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 19 | mutation testing | 0 | 0 | 0 | 0 |
 | 20 | Markdown rendering | 6 | 5 | 1 | 0 |
 | 21 | side effects of rounds 15-20 | 5 | 5 | 0 | 0 |
+| 22 | print, accessibility modes, contract | 4 | 4 | 0 | 0 |

@@ -139,6 +139,13 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 
+/* High contrast mode replaces background colours with the page background. */
+@media (forced-colors: active) {
+  .hamburger span {
+    background-color: ButtonText;
+  }
+}
+
 .hamburger.open span:nth-child(1) {
   transform: translateY(4.25px) rotate(45deg);
 }

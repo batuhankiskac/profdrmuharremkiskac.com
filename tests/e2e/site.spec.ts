@@ -332,3 +332,46 @@ test("admin login, hizmet CRUD ve logout akışı", async ({ page }, testInfo) =
   await page.getByRole("button", { name: "Çıkış Yap" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("BH-220 sabit öğeler yazdırılan sayfayı kapatmaz", async ({ page }) => {
+  await page.goto("/hakkinda");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  // A4 is narrower than the breakpoint of the mobile call bar.
+  await page.setViewportSize({ width: 794, height: 1123 });
+  const fixed = () => page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const { position, visibility } = getComputedStyle(element);
+        return (
+          position === "fixed" &&
+          visibility === "visible" &&
+          element.getClientRects().length > 0
+        );
+      })
+      .map((element) => element.textContent),
+  );
+  // Polled: the menu closes with a transition when the width changes.
+  await expect.poll(fixed).toEqual([]);
+});
+
+test("BH-221 menü düğmesi yüksek karşıtlık modunda görünür", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Düğme yalnız dar ekranda görünür");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/hakkinda");
+  const [bar, background] = await page.evaluate(() => [
+    getComputedStyle(document.querySelector('header button[aria-expanded] span')!).backgroundColor,
+    getComputedStyle(document.body).backgroundColor,
+  ]);
+  expect(bar).not.toBe(background);
+});
+
+test("BH-222 çerez paneli gizlilik sayfasına gidince kapanır", async ({ page }) => {
+  await page.goto("/hakkinda");
+  await page.getByRole("button", { name: "Reddet" }).click();
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  const dialog = page.getByRole("dialog", { name: "Çerez tercihleri" });
+  await dialog.getByRole("link", { name: "Gizlilik ve Çerez Politikası" }).click();
+  await expect(page).toHaveURL(/\/gizlilik$/);
+  await expect(dialog).toHaveCount(0);
+});

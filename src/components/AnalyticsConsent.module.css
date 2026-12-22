@@ -137,3 +137,10 @@
     font-size: 0.875rem;
   }
 }
+
+/* Fixed elements repeat on every printed page. */
+@media print {
+  .banner {
+    display: none;
+  }
+}

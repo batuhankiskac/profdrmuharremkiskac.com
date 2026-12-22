@@ -23,3 +23,10 @@
   outline: 3px solid var(--color-secondary);
   outline-offset: 2px;
 }
+
+/* Fixed elements repeat on every printed page. */
+@media print {
+  .skipLink {
+    display: none;
+  }
+}
