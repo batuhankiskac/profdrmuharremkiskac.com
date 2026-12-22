@@ -104,6 +104,13 @@ const nextConfig: NextConfig = {
       { source: "/:old(Fonksiyonel-T.{1,8}p)", destination: "/hizmetler/fonksiyonel-tip", permanent: true },
       { source: "/Metabolik-Sendrom", destination: "/makaleler/metabolik-saglik-rehberi-ile-dengeli-yasam", permanent: true },
       { source: "/:old(Tansiyon-.*)", destination: "/hizmetler/dahili-hastaliklarin-ic-hastaliklari-tani-ve-tedavisi", permanent: true },
+      // The same article was published twice; the second copy (2026-12-20) was
+      // taken down and its slug and id addresses lead to the first one.
+      {
+        source: "/makaleler/:copy(insulin-direnci-vaka-ornegi-ve-tedavi-plani-2|aYCb5vZ6mkCeCzvwCQID)",
+        destination: "/makaleler/insulin-direnci-vaka-ornegi-ve-tedavi-plani",
+        permanent: true,
+      },
       // Old /hizmetler/<firestore-id> URLs, still used as Google Ads final URLs
       // and sitelinks. The page-level permanentRedirect drops the query string
       // (gclid, gad_campaignid), so ad visits lost their attribution; config
