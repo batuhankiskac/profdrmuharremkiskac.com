@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import bioData from "@/data/bio.json";
 import { sisterSiteFor } from "@/data/sister-sites";
 import { formatDate } from "@/lib/format";
@@ -13,6 +12,7 @@ import {
   EXTERNAL_LINK,
   sitePath,
 } from "@/lib/markdown-media";
+import { contentRehypeOptions, contentRemarkPlugins } from "@/lib/markdown-plugins";
 import { contentUrlTransform } from "@/lib/markdown-url";
 import { istanbulDayKey } from "@/lib/publish-schedule";
 import { sisterLinks } from "@/lib/sister-links";
@@ -152,7 +152,8 @@ export default function ContentDetail({
         <div className={styles.column}>
           <div className={styles.prose}>
             <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={contentRemarkPlugins}
+              remarkRehypeOptions={contentRehypeOptions}
               rehypePlugins={linkSisters ? [sisterLinks()] : []}
               urlTransform={contentUrlTransform}
               components={{

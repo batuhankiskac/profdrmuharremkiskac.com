@@ -1,6 +1,5 @@
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import ExternalLink from "@/components/ExternalLink";
 import {
   allowedImageSrc,
@@ -8,6 +7,7 @@ import {
   cleanCitation,
   EXTERNAL_LINK,
 } from "@/lib/markdown-media";
+import { contentRehypeOptions, contentRemarkPlugins } from "@/lib/markdown-plugins";
 import { contentUrlTransform } from "@/lib/markdown-url";
 import type { Article } from "@/types/content";
 import styles from "./ArticlePreview.module.css";
@@ -37,7 +37,9 @@ export function ArticlePreview({ article }: { article: Article }) {
 
       <div className={styles.prose}>
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
+          remarkPlugins={contentRemarkPlugins}
+          // Several previews share a page, so footnote ids need the article id.
+          remarkRehypeOptions={{ ...contentRehypeOptions, clobberPrefix: `${article.id}-` }}
           urlTransform={contentUrlTransform}
           components={{
             h1: ({ node, ...props }) => {

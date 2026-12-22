@@ -36,6 +36,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 17 | editing the same record in two tabs; stale admin forms after client navigation |
 | 18 | independent review of the changes made in rounds 10-15 (side effects) |
 | 19 | mutation testing of 14 `src/lib` modules and the proxy (run outside the repo) |
+| 20 | rendering of difficult Markdown (tables, footnotes, HTML, long words) on public pages and in the admin preview, 320-1280 px |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -86,6 +87,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-182 | `contact-stats.ts` | STATE | a phone or WhatsApp click in a new tab opened from the ad landing page was counted as direct (rest of BH-140) | low | fixed | `tests/public-hunt.test.tsx` |
 | BH-183 | `markdown-media.ts` | BND | citations with brackets in the link text, a link title or `<address>` still showed Markdown signs (rest of BH-110) | low | fixed | `tests/media-hunt.test.tsx` |
 | BH-184 | `settle.ts` | ERR | after a new deployment the message only advised trying again, which cannot work | low | fixed | `tests/admin-failed-save.test.ts` |
+| BH-200 | Markdown rendering | BND | two ranges written with a single ~ ("1~2 kez, 3~4 hafta") struck through the text between them | medium | fixed | `tests/markdown-render.test.tsx` |
+| BH-201 | Markdown rendering | BND | `<br>` (e.g. in table cells) and HTML comments were shown as text | low | fixed | `tests/markdown-render.test.tsx` |
+| BH-202 | Markdown rendering | BND | footnotes had English labels; on the approval page footnotes of different articles shared ids, so a link could jump to another article | low | fixed | `tests/markdown-render.test.tsx` |
+| BH-203 | `ContentDetail.module.css`, `ArticlePreview.module.css` | BND | words in table cells were broken into letters on phones instead of letting the table scroll | medium | fixed | browser run |
+| BH-204 | `onay.module.css`, `HomeServices.module.css` | BND | a wide table or code block made the approval page scroll sideways; a very long word in a service title did so on the home page at 320 px | low | fixed | browser run |
 
 ## Rejected
 | candidate | reason |
@@ -133,6 +139,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | server actions, redirects, build fallback, image metadata, list pages after rounds 10-15 | no defect found |
 | survivors in `uploads.ts` and `content.ts` (15% and 58% killed) | no defect behind them; upload, image removal and service addresses now covered by `tests/mutation-gaps.test.ts` (65% and 73%) |
 | other survivors | equivalent or cosmetic changes |
+| other HTML tags are shown as text | intended: HTML from content is never rendered |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -170,3 +177,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 17 | concurrent and stale edits | 1 | 1 | 0 | 0 |
 | 18 | side effects of rounds 10-15 | 7 | 5 | 1 | 0 |
 | 19 | mutation testing | 0 | 0 | 0 | 0 |
+| 20 | Markdown rendering | 6 | 5 | 1 | 0 |

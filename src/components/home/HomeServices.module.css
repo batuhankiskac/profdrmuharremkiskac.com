@@ -61,6 +61,7 @@
   line-height: 1.15;
   letter-spacing: var(--display-tracking);
   color: var(--color-heading);
+  overflow-wrap: anywhere;
   transition: transform var(--dur-base) var(--ease-out);
 }
 
