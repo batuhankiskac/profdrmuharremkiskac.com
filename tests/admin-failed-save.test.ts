@@ -41,6 +41,8 @@ describe("BH-100 failed saves keep the form", () => {
       throw new TypeError("Failed to fetch");
     });
     expect(state.error).toMatch(/bağlantı/i);
+    // BH-311: a new record may be stored although the answer was lost.
+    expect(state.error).toMatch(/yeni sekmede listeyi kontrol edin/);
     // After a new deployment only a reload helps (BH-184).
     expect(state.error).toMatch(/kopyalayıp sayfayı yenileyin/);
   });

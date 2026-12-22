@@ -47,6 +47,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 28 | services, videos and old articles managed on a desktop (production build, fake Firestore) |
 | 29 | passing time (New Year, scheduled articles, long-running server); page weight, images, layout shift, 200 articles and 60 services |
 | 30 | review of rounds 27-29; interactions between features: schedule and slugs, revisions, shared images, two admins, old deployment, consent and counter |
+| 31 | review before the merge: admin saves after a lost answer, a retry, a second tab, reload and Back; 60 public addresses compared with the original commit; tests in three time zones and with a shifted date |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -140,6 +141,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-300 | `content-admin.ts` | STATE | BH-282 did not cover texts written by a script (final line break, spaces): saving without a change still moved the update date | low | fixed | `tests/content-admin.test.ts` |
 | BH-301 | `content-admin.ts` | STATE | deleting a rejected article or replacing its cover also deleted the image file when its published revision uses the same one | medium | fixed: a file another document uses stays | `tests/content-admin.test.ts` |
 | BH-302 | `article-approval.ts`, `ApprovalActions.tsx` | CONC | "Onayla" published a text that had changed since the approval page was opened (same class as BH-170) | medium | fixed | `tests/article-approval.test.ts`, browser run |
+| BH-310 | `content-admin.ts` | ERR | when a save was stored but its answer was an error, the new cover image was deleted although the record used it | medium | fixed | `tests/content-admin.test.ts` |
+| BH-311 | `settle.ts`, `content-admin.ts` | CONC | after a lost answer the message asked to try again, which added a new record twice | low | message corrected: check the list first | `tests/admin-failed-save.test.ts` |
 
 ## Rejected
 | candidate | reason |
@@ -198,6 +201,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | `experimental.isrFlushToDisk: false` | after a restart a page changed or removed since the build could be served once in its build version, and the image cache would be off |
 | no success message after saving, delete question without the title, no way to remove a cover, no edit page for videos | new features, not defects |
 | cover images of the first list cards load lazily | largest paint improved by 0 to 200 ms only |
+| the version check lets typed text be lost or newer text be overwritten (lost answer, retry, second tab, reload, Back) | executed in Chromium: the save is refused with the typed text kept, or the form shows the current text with its own version; there is no fixed record id |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -246,3 +250,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 28 | content editor on a desktop | 4 | 4 | 0 | 0 |
 | 29 | passing time, performance | 2 | 2 | 0 | 0 |
 | 30 | rounds 27-29, interactions | 3 | 3 | 0 | 0 |
+| 31 | review before the merge | 2 | 2 | 0 | 0 |

@@ -155,14 +155,22 @@ export async function saveContent(
         });
       }
     } catch (error) {
-      if (uploaded) await deleteImage(uploaded.imageUrl, uploaded.imagePath);
+      // The write can have succeeded although its answer is an error. The image
+      // is then in use and stays.
+      if (uploaded) await deleteUnusedImage(collectionRef, uploaded);
       throw error;
     }
     if (uploaded && replaced) {
       await deleteUnusedImage(collectionRef, replaced);
     }
   } catch (error) {
-    return errorState(error);
+    const state = errorState(error);
+    if (id !== null || error instanceof FormError) return state;
+    // A second attempt would add the record twice.
+    return {
+      error:
+        "İşlem tamamlanamadı, ancak kayıt yine de yapılmış olabilir. Tekrar denemeden önce yeni sekmede listeyi kontrol edin.",
+    };
   }
 
   updateTag(config.cacheTag);

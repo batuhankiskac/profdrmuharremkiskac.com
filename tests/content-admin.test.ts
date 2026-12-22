@@ -181,7 +181,7 @@ describe("saveContent (oluşturma)", () => {
     );
     consoleError.mockRestore();
 
-    expect(result).toEqual({ error: "İşlem tamamlanamadı. Lütfen tekrar deneyin." });
+    expect(result.error).toContain("İşlem tamamlanamadı");
     expect(mocks.deleteImage).toHaveBeenCalledWith(
       "https://img/new",
       "articles/new.webp",
@@ -333,6 +333,16 @@ describe("BH-301 bir görseli birden çok belge kullanıyorsa dosya kalır", () 
     expect(mocks.deleteImage).not.toHaveBeenCalled();
     expect(where).toHaveBeenCalledWith("imageUrl", "==", "https://img/shared");
   });
+});
+
+it("BH-310 kayıt yazılmış ama yanıtı hata olarak dönmüşse yeni görsel silinmez", async () => {
+  mocks.uploadImage.mockResolvedValue({ imageUrl: "https://img/new", imagePath: "n" });
+  mocks.set.mockRejectedValueOnce(new Error("DEADLINE_EXCEEDED"));
+  sameImage.mockResolvedValueOnce({ empty: false }); // the document is stored
+  const result = await saveContent(articleCollection, null, form(articleFields, png()));
+  expect(result.error).toContain("listeyi kontrol edin");
+  expect(where).toHaveBeenCalledWith("imageUrl", "==", "https://img/new");
+  expect(mocks.deleteImage).not.toHaveBeenCalled();
 });
 
 describe("deleteContent", () => {
