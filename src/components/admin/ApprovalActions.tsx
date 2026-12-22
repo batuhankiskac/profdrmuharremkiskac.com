@@ -1,12 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useContext, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
   type FormState,
 } from "@/app/admin/actions";
-import { useNoticeAction } from "./ActionNotice";
+import { NoticeContext, useNoticeAction } from "./ActionNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -22,7 +22,8 @@ export function ApprovalActions({ id }: { id: string }) {
     FormData
   >(useNoticeAction<StateWithSuccess>(rejectArticleAction), {});
   const [rejectOpen, setRejectOpen] = useState(false);
-  const busy = approving || rejecting;
+  const { paused } = useContext(NoticeContext);
+  const busy = approving || rejecting || paused;
   const error = approveState.error ?? rejectState.error;
 
   // onSubmit instead of a form action: React resets the form after an action,
@@ -66,7 +67,6 @@ export function ApprovalActions({ id }: { id: string }) {
             id={`note-${id}`}
             name="note"
             rows={3}
-            maxLength={1000}
             placeholder="Neden reddedildiğini kısaca yazabilirsiniz."
             disabled={busy}
           />

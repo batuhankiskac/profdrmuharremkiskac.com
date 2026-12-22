@@ -23,8 +23,17 @@
 
 .table th:first-child,
 .table td:first-child {
+  min-width: 9rem;
   text-align: left;
-  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the table scrolls inside itself. */
+@media (max-width: 700px) {
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
 }
 
 .legend {

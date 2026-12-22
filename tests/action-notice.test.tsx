@@ -15,7 +15,7 @@ it("passes the result message to the provider above the list", async () => {
   }
   // Rendered once and gone, like a card whose article left the list.
   renderToStaticMarkup(
-    <NoticeContext.Provider value={notify}>
+    <NoticeContext.Provider value={{ notify, paused: false }}>
       <Card />
     </NoticeContext.Provider>,
   );

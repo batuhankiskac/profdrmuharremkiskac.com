@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useContext } from "react";
 import { unscheduleArticleAction, type FormState } from "@/app/admin/actions";
-import { useNoticeAction } from "./ActionNotice";
+import { NoticeContext, useNoticeAction } from "./ActionNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -14,6 +14,8 @@ export function UnscheduleForm({ id }: { id: string }) {
     FormData
   >(useNoticeAction<StateWithSuccess>(unscheduleArticleAction), {});
 
+  const { paused } = useContext(NoticeContext);
+
   return (
     <form action={formAction} className={styles.actions}>
       <input type="hidden" name="id" value={id} />
@@ -21,6 +23,7 @@ export function UnscheduleForm({ id }: { id: string }) {
         className={styles.reject}
         pendingText="Geri alınıyor..."
         pending={pending}
+        disabled={paused}
       >
         Sıraya geri al
       </SubmitButton>

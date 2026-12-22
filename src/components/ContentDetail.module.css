@@ -177,16 +177,9 @@
   background: var(--color-accent);
 }
 
-.prose ol {
-  counter-reset: item;
-}
-
-.prose ol > li {
-  counter-increment: item;
-}
-
 .prose ol > li::before {
-  content: counter(item, decimal-leading-zero);
+  /* The built-in counter knows the number a list starts with. */
+  content: counter(list-item, decimal-leading-zero);
   position: absolute;
   left: 0;
   top: 0.3em;

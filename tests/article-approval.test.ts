@@ -322,13 +322,13 @@ describe("rejectArticle (AC11)", () => {
     expect(fs.log.some((e) => e.startsWith("delete:"))).toBe(false);
   });
 
+  // BH-233: a longer note used to be cut without a word.
   it("not 1000 karakterle sınırlanır", async () => {
     setup({ "articles/a1": pending() });
     expect(REVIEW_NOTE_MAX).toBe(1000);
 
-    await rejectArticle("a1", "x".repeat(1500));
-
-    expect((fs.store.get("articles/a1")!.reviewNote as string).length).toBe(1000);
+    await expect(rejectArticle("a1", "x".repeat(1001))).rejects.toThrow("en fazla 1000");
+    expect(fs.store.get("articles/a1")!.status).toBe("pending");
   });
 
   // BH-111: browsers send textarea line breaks as CRLF.

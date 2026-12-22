@@ -6,8 +6,20 @@ function withoutHidden(markdown: string): string {
     .replace(/\[\^[^\]\s]+\]/g, "");
 }
 
+// "2. trimesterde ..." is a sentence and keeps its number; list numbers go.
+// Same rule as ordinalSentences() in markdown-plugins.ts.
+function withoutListNumbers(markdown: string): string {
+  const pattern = /^\s*(\d+)[.)]\s+/gm;
+  const numbers = new Set([...markdown.matchAll(pattern)].map((m) => Number(m[1])));
+  return markdown.replace(pattern, (marker, digits, offset: number) => {
+    const number = Number(digits);
+    const afterItem = /(?:^|\n)\s*[-*+]\s[^\n]*\n$/.test(markdown.slice(0, offset));
+    return afterItem || numbers.has(number - 1) || numbers.has(number + 1) ? "" : marker;
+  });
+}
+
 export function stripMarkdown(markdown: string): string {
-  return withoutHidden(markdown)
+  return withoutListNumbers(withoutHidden(markdown))
     .replace(/```[\s\S]*?```/g, " ")
     // Bağlantı adresindeki dengeli parantezler (wiki/Foo_(bar)) de tüketilir.
     .replace(/!\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
@@ -19,7 +31,7 @@ export function stripMarkdown(markdown: string): string {
     .replace(/<\/?[a-z][^>]*>/gi, " ")
     .replace(/^\s{0,3}#{1,6}\s+/gm, "")
     .replace(/^\s{0,3}>\s?/gm, "")
-    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, "")
+    .replace(/^\s*[-*+]\s+/gm, "")
     .replace(/^\s*(?:[-*_]\s*){3,}$/gm, " ")
     .replace(/`([^`]*)`/g, "$1")
     // Kelime içindeki _ ve * (snake_case, 2*3*4) vurgu sayılmaz.
