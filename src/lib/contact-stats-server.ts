@@ -8,6 +8,8 @@ import { SITE_URL } from "./site";
 import {
   buildIncrementData,
   istanbulDate,
+  istanbulHour,
+  periodDates,
   summarize,
   type ContactEventPayload,
   type ContactSummary,
@@ -34,16 +36,20 @@ const OTHER_PAGES = "/diğer";
 const MAX_UNNAMED_CAMPAIGNS = 100;
 
 // Pages that exist are counted one by one, all other addresses together.
-async function countedPage(value: string): Promise<string> {
-  const path = value.replace(/(.)\/+$/, "$1");
-  if (STATIC_PAGES.includes(path)) return path;
+async function knownPages(): Promise<string[] | null> {
   try {
     // Both lists come from the data cache.
     const [articles, services] = await Promise.all([getArticles(), getServices()]);
-    if ([...articles.map(articlePath), ...services.map(servicePath)].includes(path)) return path;
+    return [...articles.map(articlePath), ...services.map(servicePath)];
   } catch {
-    // The click itself is still counted.
+    // The event itself is still counted.
+    return null;
   }
+}
+
+function countedPage(value: string, known: string[] | null): string {
+  const path = value.replace(/(.)\/+$/, "$1");
+  if (STATIC_PAGES.includes(path) || known?.includes(path)) return path;
   return OTHER_PAGES;
 }
 
@@ -68,27 +74,28 @@ export async function recordContactEvent(
   const db = getAdminDb();
   if (!db) return;
   const date = istanbulDate(now);
-  const counted = {
+  const known = await knownPages();
+  const counted: ContactEventPayload = {
     ...payload,
-    // Visits are not stored per page.
-    path: payload.event === "landing" ? payload.path : await countedPage(payload.path),
-    campaign: countedCampaign(payload.campaign, date),
+    path: countedPage(payload.path, known),
+    entry: payload.entry ? countedPage(payload.entry, known) : undefined,
+    campaign:
+      payload.event === "view" ? undefined : countedCampaign(payload.campaign, date),
   };
   await db
     .collection(COLLECTION)
     .doc(docId(date))
-    .set(buildIncrementData(counted, date, FieldValue.increment(1)), {
+    .set(buildIncrementData(counted, date, FieldValue.increment(1), istanbulHour(now)), {
       merge: true,
     });
 }
 
-export async function readContactSummary(days = 30): Promise<ContactSummary> {
+// Summary of `days` days; skip = days gives the period before.
+export async function readContactSummary(days = 30, skip = 0): Promise<ContactSummary> {
   const db = getAdminDb();
   if (!db) return summarize([]);
-  const refs = Array.from({ length: days }, (_, i) =>
-    db
-      .collection(COLLECTION)
-      .doc(docId(istanbulDate(new Date(Date.now() - i * 86_400_000)))),
+  const refs = periodDates(days, skip).map((date) =>
+    db.collection(COLLECTION).doc(docId(date)),
   );
   const snaps = await db.getAll(...refs);
   return summarize(snaps.filter((d) => d.exists).map((d) => d.data() as DayDoc));

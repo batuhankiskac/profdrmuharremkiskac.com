@@ -24,6 +24,25 @@ describe("/api/olcum", () => {
     expect(record).toHaveBeenCalledWith({ event: "phone", source: "ads", campaign: "123", path: "/iletisim" });
   });
 
+  it("records a page view and keeps the entry page of a click", async () => {
+    await POST(post(JSON.stringify({ event: "view", source: "direct", path: "/makaleler/a?x=1" })));
+    expect(record).toHaveBeenLastCalledWith({ event: "view", source: "direct", path: "/makaleler/a" });
+    await POST(
+      post(JSON.stringify({ event: "phone", source: "organic", path: "/iletisim", entry: "/makaleler/a" })),
+    );
+    expect(record).toHaveBeenLastCalledWith({
+      event: "phone",
+      source: "organic",
+      path: "/iletisim",
+      entry: "/makaleler/a",
+    });
+  });
+
+  it("still accepts the old payload of pages that were open during the deploy", async () => {
+    await POST(post(JSON.stringify({ event: "landing", source: "organic", path: "/" })));
+    expect(record).toHaveBeenCalledWith({ event: "landing", source: "organic", path: "/" });
+  });
+
   it("ignores other origins, bots and malformed bodies", async () => {
     await POST(post(valid, { origin: "https://example.com" }));
     await POST(post(valid, { "user-agent": "Googlebot/2.1" }));
