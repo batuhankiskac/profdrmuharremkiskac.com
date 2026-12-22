@@ -37,6 +37,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 18 | independent review of the changes made in rounds 10-15 (side effects) |
 | 19 | mutation testing of 14 `src/lib` modules and the proxy (run outside the repo) |
 | 20 | rendering of difficult Markdown (tables, footnotes, HTML, long words) on public pages and in the admin preview, 320-1280 px |
+| 21 | independent review of the changes made in rounds 15-20 |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -92,6 +93,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-202 | Markdown rendering | BND | footnotes had English labels; on the approval page footnotes of different articles shared ids, so a link could jump to another article | low | fixed | `tests/markdown-render.test.tsx` |
 | BH-203 | `ContentDetail.module.css`, `ArticlePreview.module.css` | BND | words in table cells were broken into letters on phones instead of letting the table scroll | medium | fixed | browser run |
 | BH-204 | `onay.module.css`, `HomeServices.module.css` | BND | a wide table or code block made the approval page scroll sideways; a very long word in a service title did so on the home page at 320 px | low | fixed | browser run |
+| BH-210 | `contact-beacon.ts` | STATE | a visit was not counted when the first page was left before its script ran (side effect of BH-140) | medium | fixed | `tests/public-hunt.test.tsx` |
+| BH-211 | `markdown-plugins.ts` | BND | `<br>` or a comment at the start of a block still showed the whole block as raw text (rest of BH-201) | low | fixed | `tests/markdown-render.test.tsx` |
+| BH-212 | `text.ts` | BND | comments and footnote marks appeared in excerpts and meta descriptions | low | fixed | `tests/markdown-render.test.tsx` |
+| BH-213 | `service-match.ts` | BND | inflected forms of "saç", more blood values and eye pressure led to the wrong service | low | fixed | `tests/topic-match.test.ts` |
+| BH-214 | `content-admin.ts` | CONC | after a save whose answer was lost, the message about newer text named only other tabs | low | message corrected | - |
 
 ## Rejected
 | candidate | reason |
@@ -140,6 +146,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | survivors in `uploads.ts` and `content.ts` (15% and 58% killed) | no defect behind them; upload, image removal and service addresses now covered by `tests/mutation-gaps.test.ts` (65% and 73%) |
 | other survivors | equivalent or cosmetic changes |
 | other HTML tags are shown as text | intended: HTML from content is never rendered |
+| accepting a changed second save after a lost answer | needs an extra field in the shared Firestore documents; nothing is lost, the admin copies and reloads |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -178,3 +185,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 18 | side effects of rounds 10-15 | 7 | 5 | 1 | 0 |
 | 19 | mutation testing | 0 | 0 | 0 | 0 |
 | 20 | Markdown rendering | 6 | 5 | 1 | 0 |
+| 21 | side effects of rounds 15-20 | 5 | 5 | 0 | 0 |

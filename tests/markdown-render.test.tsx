@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ArticlePreview } from "@/components/admin/ArticlePreview";
 import ContentDetail from "@/components/ContentDetail";
 import { toArticle } from "@/lib/normalize";
+import { excerpt } from "@/lib/text";
 
 const page = (markdown: string) =>
   renderToStaticMarkup(
@@ -29,6 +30,17 @@ describe.each([
     expect(html).toContain("&lt;b&gt;");
   });
 
+  it.each([
+    ["<br>\nİkinci **satır**", "<strong>satır</strong>"],
+    ["<br/>\n## Başlık", "Başlık</h2>"],
+    ["<!-- not --> Metin **kalın**", "<strong>kalın</strong>"],
+    ["<br>\n<br>", "<br/>"],
+  ])("BH-211 text after a leading <br> or comment is still Markdown: %s", (markdown, expected) => {
+    const html = render(markdown);
+    expect(html).toContain(expected);
+    expect(html).not.toMatch(/&lt;(br|!--)/);
+  });
+
   it("BH-202 footnotes have Turkish labels", () => {
     const html = render("Metin[^1].\n\n[^1]: Not");
     expect(html).toContain("Dipnotlar");
@@ -42,4 +54,8 @@ it("BH-202 footnotes of two previews on one page have different ids", () => {
   const second = ids(preview("Metin[^1].\n\n[^1]: Not", "a2"));
   expect(first.length).toBeGreaterThan(1);
   expect(first.filter((id) => id !== "footnote-label" && second.includes(id))).toEqual([]);
+});
+
+it("BH-212 comments and footnotes stay out of excerpts and meta descriptions", () => {
+  expect(excerpt("<!-- iç not -->\n# Başlık\n\nMetin[^1] gövde.\n\n[^1]: Kaynak")).toBe("Metin gövde.");
 });

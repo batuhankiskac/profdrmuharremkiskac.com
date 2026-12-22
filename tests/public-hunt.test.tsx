@@ -12,12 +12,17 @@ vi.mock("@/lib/firebase-admin", () => ({
   getAdminStorage: () => ({ bucket: () => ({ name: "b", file: () => ({ save: vi.fn() }) }) }),
 }));
 
-function browser(referrer: string) {
+function browser(referrer: string, historyLength = 1) {
   const sent: { event: string; source: string }[] = [];
   const target = new EventTarget();
   const document = Object.assign(target, { referrer, prerendering: false });
+  const stored = new Map<string, string>();
   vi.stubGlobal("window", {
-    sessionStorage: { getItem: () => null, setItem: () => {} },
+    history: { length: historyLength },
+    sessionStorage: {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => void stored.set(key, value),
+    },
     location: new URL("https://profdrmuharremkiskac.com/hakkinda"),
   });
   vi.stubGlobal("document", document);
@@ -45,6 +50,21 @@ describe("anonymous visit counter", () => {
     expect(sent).toEqual([]);
     beacon.sendContactEvent("phone");
     expect(sent).toMatchObject([{ event: "phone" }]);
+  });
+
+  it("BH-210 counts the visit when the first page was left before its script ran", async () => {
+    const { sent } = browser("https://profdrmuharremkiskac.com/?gclid=x&gad_campaignid=77", 2);
+    (await import("@/lib/contact-beacon")).trackLandingOnce();
+    expect(sent).toMatchObject([{ event: "landing", source: "ads", campaign: "77" }]);
+  });
+
+  it("BH-210 a new tab stays uncounted after a reload of a later page", async () => {
+    const { sent } = browser("https://profdrmuharremkiskac.com/");
+    (await import("@/lib/contact-beacon")).trackLandingOnce();
+    Object.assign(window.history, { length: 3 });
+    vi.resetModules();
+    (await import("@/lib/contact-beacon")).trackLandingOnce();
+    expect(sent).toEqual([]);
   });
 
   it("BH-141 counts a prerendered page only when it is shown", async () => {

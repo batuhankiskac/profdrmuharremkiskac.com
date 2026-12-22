@@ -85,9 +85,11 @@ export function sendContactEvent(event: ContactEventName) {
 }
 
 // A link of this site opened in a new tab continues the same visit, but the
-// new tab starts with an empty sessionStorage.
-function cameFromThisSite(): boolean {
+// new tab starts with an empty sessionStorage. With a longer history the tab is
+// not new: its first page was left before this script could count it.
+function openedFromThisSite(): boolean {
   try {
+    if (window.history.length > 1) return false;
     return new URL(document.referrer).hostname === window.location.hostname;
   } catch {
     return false;
@@ -101,8 +103,9 @@ export function trackLandingOnce() {
     document.addEventListener("prerenderingchange", trackLandingOnce, { once: true });
     return;
   }
-  if (memoryLanded || readStore(LANDING_KEY) || cameFromThisSite()) return;
+  if (memoryLanded || readStore(LANDING_KEY)) return;
   memoryLanded = true;
   writeStore(LANDING_KEY, "1");
+  if (openedFromThisSite()) return;
   sendContactEvent("landing");
 }

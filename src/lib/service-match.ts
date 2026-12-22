@@ -7,6 +7,9 @@
 // Patterns are written against ASCII-folded text (see text()).
 // `slug` is the service slug prefix (lib/slug.ts derives it from the title).
 
+// "saç" with its suffixes, but not "saçma".
+const HAIR = String.raw`\bsac(?:lar\w*|i\w*|a|ta|tan|kiran\w*)?\b`;
+
 const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "ozon", pattern: /ozon/ },
   { slug: "kupa-tedavisi-hacamat", pattern: /hacamat|\bkupa/ },
@@ -17,12 +20,12 @@ const RULES: { slug: string; pattern: RegExp }[] = [
     slug: "iv-intravenoz",
     // "serum" is a drip, except in names of blood values ("serum ferritin").
     pattern:
-      /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! ferritin| demiri?\b(?! tedavi| takviye)|(?! (?:tedavi|takviye|uygulama|sonrasi|verilen|ile\b|icin\b))( \w+){1,3} (duzey|seviye|deger|yuksek|dusuk))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
+      /damar ?(dan|ici)|\biv\b|intravenoz|serum(?! ferritin| kreatinin| potasyum| sodyum| kalsiyum| elektrolit| lipid| glukoz| albumin| demiri?\b(?! tedavi| takviye)|(?! (?:tedavi|takviye|uygulama|sonrasi|verilen|ile\b|icin\b))( \w+){1,3} (duzey|seviye|deger|yuksek|dusuk))|glutatyon|c vitamini|vitamin c|alfa lipoik/,
   },
   // Mezotherapy: the specific pages first, then the parent page.
   { slug: "lokal-lipoliz", pattern: /lokal lipoliz|lipoliz\w* (igne|enjeksiyon|tedavi|uygulama)|bolgesel yag\w* (erit|igne|enjeksiyon|(icin )?mezoterapi)/ },
   { slug: "gidi-eritme", pattern: /\bgidi\b|cene alti yag/ },
-  { slug: "sac-mezoterapisi", pattern: /\bsac( \w+){0,2} mezoterapi|mezoterapi ile sac/ },
+  { slug: "sac-mezoterapisi", pattern: new RegExp(`${HAIR}( \\w+){0,2} mezoterapi|mezoterapi ile sac`) },
   { slug: "cilt-mezoterapisi", pattern: /\bcilt\w*( \w+)? mezoterapi|mezoterapi ile cilt/ },
   { slug: "mezoterapi", pattern: /mezoterapi/ },
   { slug: "kinezyoloji", pattern: /kinezyoloji/ },
@@ -45,9 +48,9 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   },
   {
     slug: "kolesterol",
-    pattern: /kolesterol|dislipidemi|trigliseri[dt]|\bldl\b|\bhdl\b|lipoprotein|hiperlipidemi/,
+    pattern: /kolesterol|dislipidemi|\blipid|trigliseri[dt]|\bldl\b|\bhdl\b|lipoprotein|hiperlipidemi/,
   },
-  { slug: "hipertansiyon", pattern: /tansiyon|kan basinci/ },
+  { slug: "hipertansiyon", pattern: /(?<!goz )tansiyon|kan basinci/ },
   {
     slug: "kansizlik",
     pattern: /kansizlik|\banemi|hemoglobin|demir eksik|serum demir|ferritin|\bb12\b|d vitamini|vitamin d\b|folik asit|folat/,
@@ -61,7 +64,7 @@ const RULES: { slug: string; pattern: RegExp }[] = [
   { slug: "saglikli-kilo-verme", pattern: /kilo|obezite|zayifla/ },
   // Regional fat without a disease above.
   { slug: "lokal-lipoliz", pattern: /\blipoliz\b|bolgesel yag/ },
-  { slug: "sac-dokulmesi", pattern: /\bsac\b/ },
+  { slug: "sac-dokulmesi", pattern: new RegExp(HAIR) },
   { slug: "fonksiyonel-tip", pattern: /fonksiyonel|fitoterapi|beslenme/ },
   { slug: "check-up", pattern: /\bcheck ?up/ },
 ];

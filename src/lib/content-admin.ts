@@ -17,7 +17,7 @@ import {
 export type FormState = { error?: string };
 
 const CHANGED_MEANWHILE_MESSAGE =
-  "Bu içerik, siz bu sayfayı açtıktan sonra başka bir yerde değiştirildi; kayıt yapılmadı. Yazdıklarınızı kopyalayın, sayfayı yenileyip güncel metne ekleyin.";
+  "Bu içerik, siz bu sayfayı açtıktan sonra değiştirildi (başka bir sekmede ya da yanıtı size ulaşmayan bir önceki kaydınızla); bu kayıt yapılmadı. Yazdıklarınızı kopyalayın, sayfayı yenileyip güncel metne ekleyin.";
 
 function selectedFile(formData: FormData): File | null {
   const value = formData.get("image");

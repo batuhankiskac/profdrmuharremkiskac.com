@@ -151,3 +151,25 @@ describe("BH-181 treatment articles keep their treatment page", () => {
     expect(serviceForTopic(topic, all)?.slug).toBe("mezoterapi");
   });
 });
+
+describe("BH-213 inflected hair words, blood values and eye pressure", () => {
+  const all = refs([
+    ...services.map((s) => s.slug),
+    "iv-intravenoz-damar-ici", "tip-2-diyabet", "kolesterol", "hipertansiyon",
+  ]);
+  it.each([
+    ["Saçlarım Neden Dökülüyor?", /^sac-dok/],
+    ["Saçınız Neden Dökülür?", /^sac-dok/],
+    ["Saçkıran Nedir?", /^sac-dok/],
+    ["Saçlara Mezoterapi", /^sac-mezo/],
+    ["Saçta Mezoterapi", /^sac-mezo/],
+    ["Serum Kreatinin Nedir?", /^dahili/],
+    ["Serum Elektrolitleri Nelerdir?", /^dahili/],
+    ["Serum Lipid Profili", /^kolesterol/],
+    ["Serum Glukoz ve HbA1c", /^tip-2/],
+    ["Göz Tansiyonu Nedir?", /^dahili/],
+    ["Tansiyon Kaç Olmalı?", /^hipertansiyon/],
+  ])("%s", (title, slug) => {
+    expect(match(title, all)).toMatch(slug);
+  });
+});

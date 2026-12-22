@@ -1,5 +1,13 @@
-export function stripMarkdown(markdown: string): string {
+// Parts of the source that are not shown as body text: comments, footnotes.
+function withoutHidden(markdown: string): string {
   return markdown
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^\[\^[^\]\s]+\]:.*$/gm, "")
+    .replace(/\[\^[^\]\s]+\]/g, "");
+}
+
+export function stripMarkdown(markdown: string): string {
+  return withoutHidden(markdown)
     .replace(/```[\s\S]*?```/g, " ")
     // Bağlantı adresindeki dengeli parantezler (wiki/Foo_(bar)) de tüketilir.
     .replace(/!\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
@@ -36,7 +44,7 @@ function withoutLeadingHeading(markdown: string): string {
 }
 
 export function excerpt(markdown: string, max = 160): string {
-  const plain = stripMarkdown(withoutLeadingHeading(markdown));
+  const plain = stripMarkdown(withoutLeadingHeading(withoutHidden(markdown)));
   if (plain.length <= max) return plain;
 
   const cut = plain.slice(0, max);
