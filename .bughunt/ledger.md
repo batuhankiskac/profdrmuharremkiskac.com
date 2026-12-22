@@ -47,7 +47,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 28 | services, videos and old articles managed on a desktop (production build, fake Firestore) |
 | 29 | passing time (New Year, scheduled articles, long-running server); page weight, images, layout shift, 200 articles and 60 services |
 | 30 | review of rounds 27-29; interactions between features: schedule and slugs, revisions, shared images, two admins, old deployment, consent and counter |
-| 31 | review before the merge: admin saves after a lost answer, a retry, a second tab, reload and Back; 60 public addresses compared with the original commit; tests in three time zones and with a shifted date |
+| 31 | review before the merge: admin saves after a lost answer, a retry, a second tab, reload and Back; 76 public addresses compared with the original commit; tests in three time zones and with a shifted date |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
