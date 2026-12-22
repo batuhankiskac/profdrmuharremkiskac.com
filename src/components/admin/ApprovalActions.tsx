@@ -12,7 +12,7 @@ import styles from "./ApprovalActions.module.css";
 
 type StateWithSuccess = FormState & { success?: string };
 
-export function ApprovalActions({ id }: { id: string }) {
+export function ApprovalActions({ id, version }: { id: string; version: string }) {
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
@@ -40,6 +40,7 @@ export function ApprovalActions({ id }: { id: string }) {
       <div className={styles.row}>
         <form action={approveForm} className={styles.form}>
           <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="version" value={version} />
           <SubmitButton
             className={styles.approve}
             pendingText="Onaylanıyor..."

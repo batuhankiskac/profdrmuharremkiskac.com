@@ -1,4 +1,4 @@
-import { FieldValue, type DocumentData } from "firebase-admin/firestore";
+import { FieldValue, type CollectionReference, type DocumentData } from "firebase-admin/firestore";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import type { ContentCollectionConfig } from "./content-collections";
@@ -40,6 +40,38 @@ function currentImage(data: DocumentData) {
           : null,
     imagePath: typeof data.imagePath === "string" ? data.imagePath : null,
   };
+}
+
+// The stored fields as the edit form would send them back untouched.
+function resubmitted(config: ContentCollectionConfig, data: DocumentData, names: string[]) {
+  const formData = new FormData();
+  for (const name of names) {
+    const value = data[name];
+    formData.set(name, Array.isArray(value) ? value.join("\n") : String(value ?? ""));
+  }
+  try {
+    return config.readFields(formData);
+  } catch {
+    return {};
+  }
+}
+
+// A revised article can use the image of the article it replaces.
+async function deleteUnusedImage(
+  collection: CollectionReference,
+  { imageUrl, imagePath }: ReturnType<typeof currentImage>,
+) {
+  try {
+    if (imageUrl) {
+      const users = await collection.where("imageUrl", "==", imageUrl).limit(1).get();
+      if (!users.empty) return;
+    }
+  } catch (error) {
+    // Unknown whether it is still needed: a file too many does no harm.
+    console.error("Görselin kullanımı denetlenemedi, dosya silinmedi:", error);
+    return;
+  }
+  await deleteImage(imageUrl, imagePath);
 }
 
 function errorState(error: unknown): FormState {
@@ -100,7 +132,8 @@ export async function saveContent(
                 }
               : {};
           // The date is shown to visitors as the last update of the text.
-          const unchanged = !uploaded && version({ ...data, ...fields }) === version(data);
+          const untouched = { ...data, ...resubmitted(config, data, Object.keys(fields)) };
+          const unchanged = !uploaded && version({ ...data, ...fields }) === version(untouched);
           transaction.update(reference, {
             ...fields,
             ...slugField,
@@ -126,7 +159,7 @@ export async function saveContent(
       throw error;
     }
     if (uploaded && replaced) {
-      await deleteImage(replaced.imageUrl, replaced.imagePath);
+      await deleteUnusedImage(collectionRef, replaced);
     }
   } catch (error) {
     return errorState(error);
@@ -198,7 +231,7 @@ export async function deleteContent(
     // Belge silindikten sonra etiket hemen güncellenir; görsel silme hatası
     // belgenin silinmiş olduğu gerçeğini değiştirmez.
     updateTag(config.cacheTag);
-    if (previous) await deleteImage(previous.imageUrl, previous.imagePath);
+    if (previous) await deleteUnusedImage(collectionRef, previous);
     return {};
   } catch (error) {
     return errorState(error);

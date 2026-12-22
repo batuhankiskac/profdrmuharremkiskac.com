@@ -46,6 +46,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 27 | independent review of the changes made in rounds 24-26; visit sources on the statistics page; 26,000 random lists compared with the rendered page |
 | 28 | services, videos and old articles managed on a desktop (production build, fake Firestore) |
 | 29 | passing time (New Year, scheduled articles, long-running server); page weight, images, layout shift, 200 articles and 60 services |
+| 30 | review of rounds 27-29; interactions between features: schedule and slugs, revisions, shared images, two admins, old deployment, consent and counter |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -136,6 +137,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-283 | `AdminActionForm.tsx` | ERR | an empty image file was ignored without a message | low | fixed | browser run |
 | BH-290 | `contact-stats-server.ts` | RES | the daily statistics document grew with addresses that are not pages of the site | medium | fixed: only real pages and a limited number of unnamed campaigns are kept apart | `tests/contact-stats-server.test.ts` |
 | BH-291 | `app/not-found.tsx` | STATE | the footer year of the 404 page stayed at the year of the build | low | fixed | server run with a shifted clock |
+| BH-300 | `content-admin.ts` | STATE | BH-282 did not cover texts written by a script (final line break, spaces): saving without a change still moved the update date | low | fixed | `tests/content-admin.test.ts` |
+| BH-301 | `content-admin.ts` | STATE | deleting a rejected article or replacing its cover also deleted the image file when its published revision uses the same one | medium | fixed: a file another document uses stays | `tests/content-admin.test.ts` |
+| BH-302 | `article-approval.ts`, `ApprovalActions.tsx` | CONC | "Onayla" published a text that had changed since the approval page was opened (same class as BH-170) | medium | fixed | `tests/article-approval.test.ts`, browser run |
 
 ## Rejected
 | candidate | reason |
@@ -241,3 +245,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 27 | side effects of rounds 24-26; visit sources | 4 | 4 | 0 | 0 |
 | 28 | content editor on a desktop | 4 | 4 | 0 | 0 |
 | 29 | passing time, performance | 2 | 2 | 0 | 0 |
+| 30 | rounds 27-29, interactions | 3 | 3 | 0 | 0 |

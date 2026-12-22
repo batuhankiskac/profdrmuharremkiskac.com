@@ -4,6 +4,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "./firebase-admin";
 import { isoDate } from "./normalize";
 import { nextFreeSlot } from "./publish-schedule";
+import { textVersion } from "./text-version";
 import { FormError } from "./validation";
 
 export const REVIEW_NOTE_MAX = 1000;
@@ -22,6 +23,8 @@ function database() {
 export async function approveArticle(
   id: string,
   now: Date = new Date(),
+  // Fingerprint of the text shown on the approval page.
+  readVersion?: string,
 ): Promise<{ publishAt: string }> {
   const db = database();
   const articleRef = db.collection("articles").doc(id);
@@ -33,6 +36,11 @@ export async function approveArticle(
     if (!article.exists) throw new FormError("Makale bulunamadı");
     if (article.data()?.status !== "pending") {
       throw new FormError("Bu makale artık onay bekleyen durumda değil");
+    }
+    if (readVersion !== undefined && textVersion("articles", article.data()!) !== readVersion) {
+      throw new FormError(
+        "Bu makalenin metni, siz bu sayfayı açtıktan sonra değiştirildi; makale onaylanmadı. Sayfayı yenileyip güncel metni okuduktan sonra onaylayın.",
+      );
     }
     const scheduledSnap = await tx.get(
       db.collection("articles").where("status", "==", "scheduled"),

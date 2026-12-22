@@ -96,7 +96,12 @@ export async function approveArticleAction(
 ): Promise<ApprovalState> {
   await requireAdmin();
   try {
-    const { publishAt } = await approveArticle(formId(formData));
+    const version = formData.get("version");
+    const { publishAt } = await approveArticle(
+      formId(formData),
+      undefined,
+      typeof version === "string" ? version : undefined,
+    );
     updateTag("articles");
     return {
       success: `Makale onaylandı, yayın tarihi: ${formatDateTime(publishAt)}`,

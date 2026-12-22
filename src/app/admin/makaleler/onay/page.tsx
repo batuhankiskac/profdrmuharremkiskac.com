@@ -5,6 +5,7 @@ import { ActionNoticeProvider } from "@/components/admin/ActionNotice";
 import ArticleTabs from "@/components/admin/ArticleTabs";
 import { requireAdmin } from "@/lib/auth";
 import { countPending, listPendingArticles } from "@/lib/content-admin-read";
+import { textVersion } from "@/lib/text-version";
 import styles from "./onay.module.css";
 
 export default async function PendingArticlesPage() {
@@ -28,7 +29,10 @@ export default async function PendingArticlesPage() {
                 <article key={article.id} className={styles.card}>
                   <ArticlePreview article={article} />
                   <div className={styles.footer}>
-                    <ApprovalActions id={article.id} />
+                    <ApprovalActions
+                      id={article.id}
+                      version={textVersion("articles", { ...article })}
+                    />
                     <Link
                       href={`/admin/makaleler/duzenle/${article.id}`}
                       className={styles.edit}

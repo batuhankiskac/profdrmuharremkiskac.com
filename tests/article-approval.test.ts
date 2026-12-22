@@ -36,6 +36,7 @@ import {
   unscheduleArticle,
   REVIEW_NOTE_MAX,
 } from "@/lib/article-approval";
+import { textVersion } from "@/lib/text-version";
 import { FormError } from "@/lib/validation";
 
 type Doc = Record<string, unknown>;
@@ -280,6 +281,22 @@ describe("approveArticle (AC10)", () => {
       const diffDays = Math.round((slots[i].getTime() - slots[i - 1].getTime()) / 86_400_000);
       expect(diffDays).toBe(1);
     }
+  });
+
+  it("BH-302 metin, onay sayfası açıldıktan sonra değiştiyse onaylamaz", async () => {
+    const article = pending();
+    setup({ "articles/a1": article });
+    const seen = textVersion("articles", article);
+    fs.store.set("articles/a1", { ...article, content: "Başka bir metin" });
+
+    const err = await approveArticle("a1", NOW, seen).catch((e) => e);
+    expect(err).toBeInstanceOf(FormError);
+    expect(err.message).toContain("onaylanmadı");
+    expect(fs.store.get("articles/a1")!.status).toBe("pending");
+
+    fs.store.set("articles/a1", article);
+    await approveArticle("a1", NOW, seen);
+    expect(fs.store.get("articles/a1")!.status).toBe("scheduled");
   });
 
   it("var olmayan makale için 'Makale bulunamadı' hatası verir ve yazmaz", async () => {
