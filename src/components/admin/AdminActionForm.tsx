@@ -36,6 +36,11 @@ export default function AdminActionForm({
       setClientError(IMAGE_TOO_LARGE_MESSAGE);
       return;
     }
+    // Without a chosen file the browser sends a nameless empty one.
+    if (image instanceof File && image.name && image.size === 0) {
+      setClientError("Seçilen görsel dosyası boş. Lütfen dosyayı yeniden indirip seçin ya da başka bir görsel kullanın.");
+      return;
+    }
     setClientError(null);
     startTransition(() => formAction(formData));
   };

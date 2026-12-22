@@ -99,12 +99,14 @@ export async function saveContent(
                   }),
                 }
               : {};
+          // The date is shown to visitors as the last update of the text.
+          const unchanged = !uploaded && version({ ...data, ...fields }) === version(data);
           transaction.update(reference, {
             ...fields,
             ...slugField,
             imageUrl: uploaded?.imageUrl ?? previous.imageUrl,
             imagePath: uploaded?.imagePath ?? previous.imagePath,
-            updatedAt: FieldValue.serverTimestamp(),
+            ...(unchanged ? {} : { updatedAt: FieldValue.serverTimestamp() }),
           });
           return previous;
         });

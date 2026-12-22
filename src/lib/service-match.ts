@@ -91,8 +91,10 @@ function fold(value: string): string {
     .trim();
 }
 
+// The list is newest first. The oldest match wins, so a new service with a similar
+// name does not take over the articles of an established page.
 function bySlugPrefix<T extends ServiceRef>(services: readonly T[], prefix: string): T | null {
-  return services.find((service) => (service.slug ?? "").startsWith(prefix)) ?? null;
+  return services.findLast((service) => (service.slug ?? "").startsWith(prefix)) ?? null;
 }
 
 export function serviceForTopic<T extends ServiceRef>(

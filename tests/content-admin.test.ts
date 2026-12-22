@@ -259,6 +259,21 @@ describe("saveContent (güncelleme)", () => {
     expect(mocks.updateTag).toHaveBeenCalledWith("articles");
   });
 
+  it("BH-282 değişiklik yapılmadan kaydedilince güncelleme tarihi değişmez", async () => {
+    const stored = { title: "Başlık", summary: "Özet", content: "Metin", citations: ["K1"] };
+    const same = { title: "Başlık", summary: "Özet", content: "Metin", citations: "K1" };
+    mocks.tx.get.mockResolvedValue({ exists: true, data: () => stored });
+    const updated = async (data: FormData) => {
+      mocks.tx.update.mockClear();
+      await expect(saveContent(articleCollection, "doc-1", data)).rejects.toThrow("NEXT_REDIRECT");
+      return "updatedAt" in mocks.tx.update.mock.calls[0][1];
+    };
+    expect(await updated(form(same))).toBe(false);
+    expect(await updated(form({ ...same, content: "Yeni metin" }))).toBe(true);
+    mocks.uploadImage.mockResolvedValue({ imageUrl: "https://img/n", imagePath: "n" });
+    expect(await updated(form(same, png()))).toBe(true);
+  });
+
   it("yeni görsel yoksa mevcut görseli korur ve hiçbir görseli silmez", async () => {
     mocks.tx.get.mockResolvedValue({
       exists: true,

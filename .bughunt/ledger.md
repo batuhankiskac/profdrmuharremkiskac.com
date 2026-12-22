@@ -44,6 +44,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 25 | independent review of the changes made in rounds 21-23 |
 | 26 | visitor view: large system font, page zoom, phone in landscape, keyboard, translation, old tabs |
 | 27 | independent review of the changes made in rounds 24-26; visit sources on the statistics page; 26,000 random lists compared with the rendered page |
+| 28 | services, videos and old articles managed on a desktop (production build, fake Firestore) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -128,6 +129,10 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-264 | `gizlilik/page.tsx` | CONTRACT | the public privacy page shows the note that it is an unreviewed template, and does not name everything the anonymous count stores | medium | question to owner | legal text, not changed |
 | BH-270 | `contact-stats.ts` | BND | links in Gmail, Yahoo Mail and the YouTube app counted as organic search; Android apps of Instagram and Facebook as "Diğer" | low | fixed | `tests/contact-stats.test.ts` |
 | BH-271 | `text.ts`, `markdown-plugins.ts` | BND | side effects of BH-250: numbers of nested lists in descriptions; steps such as "2. eGFR" or after a subheading lost their list style | low | fixed | `tests/pasted-text.test.tsx` |
+| BH-280 | `service-match.ts` | STATE | a new service with a similar name took over all article links of the established service page | medium | fixed | `tests/service-match.test.ts` |
+| BH-281 | `VideoFields.tsx` | CONTRACT | YouTube addresses without https:// were stopped by the browser although the server accepts them | low | fixed | browser run |
+| BH-282 | `content-admin.ts` | STATE | saving without a change set the public "Son güncelleme", `dateModified` and `lastmod` to today | low | fixed | `tests/content-admin.test.ts` |
+| BH-283 | `AdminActionForm.tsx` | ERR | an empty image file was ignored without a message | low | fixed | browser run |
 
 ## Rejected
 | candidate | reason |
@@ -184,6 +189,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 404 page of a removed article has no visible text without JavaScript | how Next.js answers `notFound()` on cached routes; status and noindex are correct |
 | sideways scroll at 320 px with a 200 % font | 10 to 80 px left; menu and buttons stay reachable |
 | `experimental.isrFlushToDisk: false` | after a restart a page changed or removed since the build could be served once in its build version, and the image cache would be off |
+| no success message after saving, delete question without the title, no way to remove a cover, no edit page for videos | new features, not defects |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -229,3 +235,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 25 | side effects of rounds 21-23 | 6 | 6 | 0 | 0 |
 | 26 | visitor view | 6 | 5 | 0 | 0 |
 | 27 | side effects of rounds 24-26; visit sources | 4 | 4 | 0 | 0 |
+| 28 | content editor on a desktop | 4 | 4 | 0 | 0 |

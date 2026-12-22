@@ -15,7 +15,9 @@ export default function VideoFields() {
       </AdminFormField>
       <AdminFormField label="YouTube URL'si" htmlFor="url">
         <input
-          type="url"
+          // type="url" would refuse an address pasted without https://
+          type="text"
+          inputMode="url"
           id="url"
           name="url"
           placeholder="https://www.youtube.com/watch?v=..."
