@@ -6,6 +6,9 @@ import NotFoundContent from "@/components/NotFoundContent";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
 import { NOT_FOUND_METADATA } from "@/lib/metadata";
 
+// Rendered again from time to time: the footer shows the current year.
+export const revalidate = 300;
+
 export const metadata: Metadata = NOT_FOUND_METADATA;
 
 // Eşleşmeyen URL'ler (site) düzenine girmez; başlık, alt bilgi ve

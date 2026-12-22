@@ -45,6 +45,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 26 | visitor view: large system font, page zoom, phone in landscape, keyboard, translation, old tabs |
 | 27 | independent review of the changes made in rounds 24-26; visit sources on the statistics page; 26,000 random lists compared with the rendered page |
 | 28 | services, videos and old articles managed on a desktop (production build, fake Firestore) |
+| 29 | passing time (New Year, scheduled articles, long-running server); page weight, images, layout shift, 200 articles and 60 services |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -133,6 +134,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-281 | `VideoFields.tsx` | CONTRACT | YouTube addresses without https:// were stopped by the browser although the server accepts them | low | fixed | browser run |
 | BH-282 | `content-admin.ts` | STATE | saving without a change set the public "Son güncelleme", `dateModified` and `lastmod` to today | low | fixed | `tests/content-admin.test.ts` |
 | BH-283 | `AdminActionForm.tsx` | ERR | an empty image file was ignored without a message | low | fixed | browser run |
+| BH-290 | `contact-stats-server.ts` | RES | the daily statistics document grew with addresses that are not pages of the site | medium | fixed: only real pages and a limited number of unnamed campaigns are kept apart | `tests/contact-stats-server.test.ts` |
+| BH-291 | `app/not-found.tsx` | STATE | the footer year of the 404 page stayed at the year of the build | low | fixed | server run with a shifted clock |
 
 ## Rejected
 | candidate | reason |
@@ -190,6 +193,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | sideways scroll at 320 px with a 200 % font | 10 to 80 px left; menu and buttons stay reachable |
 | `experimental.isrFlushToDisk: false` | after a restart a page changed or removed since the build could be served once in its build version, and the image cache would be off |
 | no success message after saving, delete question without the title, no way to remove a cover, no edit page for videos | new features, not defects |
+| cover images of the first list cards load lazily | largest paint improved by 0 to 200 ms only |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -236,3 +240,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 26 | visitor view | 6 | 5 | 0 | 0 |
 | 27 | side effects of rounds 24-26; visit sources | 4 | 4 | 0 | 0 |
 | 28 | content editor on a desktop | 4 | 4 | 0 | 0 |
+| 29 | passing time, performance | 2 | 2 | 0 | 0 |
