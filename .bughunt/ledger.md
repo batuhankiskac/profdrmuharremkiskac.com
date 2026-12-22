@@ -40,6 +40,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 21 | independent review of the changes made in rounds 15-20 |
 | 22 | independent hunt: motion, menu, consent, print, high contrast, redirects, odd stored data, contract with makale-studio |
 | 23 | the admin panel on a phone over weeks of use; text pasted from Word, WhatsApp and chats |
+| 24 | seed and migration scripts, crawler view, outages, API routes (executed against fakes) |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -110,6 +111,9 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-233 | admin forms, `article-approval.ts` | ERR | text over the limit was cut silently by the browser (title, summary, reject note) instead of being reported | medium | fixed | `tests/pasted-text.test.tsx`, `tests/article-approval.test.ts` |
 | BH-234 | `content-collections.ts`, `markdown-plugins.ts` | BND | pasted bullets ran together in one line; a paragraph with a first-line indent became a code block | low | fixed | `tests/pasted-text.test.tsx` |
 | BH-235 | `olcum.module.css` | BND | the statistics tables were unreadable on a phone | medium | fixed | browser run |
+| BH-240 | `seed-services.mjs` | ERR | a mistyped `--dry-run` wrote for real; a dry run without a token did not say that existing services are unchecked; titles differing only in punctuation were added twice | low | fixed | `tests/seed-script.test.ts` |
+| BH-241 | `migrate-image-fields.mjs` | STATE | the migration marked every migrated page as edited today | low | fixed | run against a fake |
+| BH-242 | `sitemap.ts` | PERF | during an outage the sitemap waited for two timeouts in a row | low | fixed | - |
 
 ## Rejected
 | candidate | reason |
@@ -162,6 +166,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | redirects with encoded addresses and query strings, odd titles and summaries, 308 records in the admin list, consent with the back/forward cache | correct |
 | cover images on `storage.googleapis.com` do not load | only if makale-studio writes such addresses; no sign of it |
 | table rows pasted from Word without Markdown signs run together | needs a table editor; not a defect of the site |
+| an uncached page waits for two timeouts (16 s) while Firestore hangs | Next.js runs the failed read again for the error page; rare |
+| 404 page of a removed article has no visible text without JavaScript | how Next.js answers `notFound()` on cached routes; status and noindex are correct |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -203,3 +209,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 21 | side effects of rounds 15-20 | 5 | 5 | 0 | 0 |
 | 22 | print, accessibility modes, contract | 4 | 4 | 0 | 0 |
 | 23 | admin on a phone, pasted text | 7 | 6 | 1 | 0 |
+| 24 | scripts, crawler, outages | 6 | 3 | 2 | 0 |

@@ -33,12 +33,12 @@ async function readOrEmpty<T>(label: string, read: () => Promise<T[]>): Promise<
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, services] = await Promise.all([
+  // Video sayfası boşken haritaya eklenmez: boş sayfa dizine girmesin.
+  const [articles, services, videos] = await Promise.all([
     readOrEmpty<ArticleSummary>("makaleler", getArticles),
     readOrEmpty<Service>("hizmetler", getServices),
+    readOrEmpty("videolar", getVideos),
   ]);
-  // Video sayfası boşken haritaya eklenmez: boş sayfa dizine girmesin.
-  const videos = await readOrEmpty("videolar", getVideos);
 
   return [
     ...staticRoutes.map((path) => ({ url: `${SITE_URL}${path}` })),
