@@ -10,6 +10,7 @@ import {
   resolveArticleParam,
   servicePath,
 } from "@/lib/content";
+import { withCurrentLinks } from "@/lib/current-links";
 import { serviceForTopic } from "@/lib/service-match";
 import { relatedArticles } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
@@ -56,9 +57,11 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const article = await getArticle(resolved.id);
   if (!article) notFound();
   const path = articlePath(resolved);
-  const matched = serviceForTopic(article, await getServices());
+  const services = await getServices();
+  const articles = await getArticles();
+  const matched = serviceForTopic(article, services);
   const service = matched ? { href: servicePath(matched), title: matched.title } : null;
-  const related = relatedArticles(article, await getArticles()).map((item) => ({
+  const related = relatedArticles(article, articles).map((item) => ({
     href: articlePath(item),
     title: item.title,
   }));
@@ -86,7 +89,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         updatedAt: article.updatedAt,
         citations: article.citations,
       })}
-      markdown={article.content}
+      markdown={withCurrentLinks(article.content, articles, services)}
       citations={article.citations}
       related={related}
       service={service}

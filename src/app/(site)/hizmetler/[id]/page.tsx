@@ -8,6 +8,7 @@ import {
   resolveServiceParam,
   servicePath,
 } from "@/lib/content";
+import { withCurrentLinks } from "@/lib/current-links";
 import { articlesForService } from "@/lib/service-match";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
@@ -50,7 +51,9 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   if (resolved.redirectTo) permanentRedirect(resolved.redirectTo);
   const { service } = resolved;
   const path = servicePath(service);
-  const related = articlesForService(service, await getArticles(), await getServices()).map(
+  const services = await getServices();
+  const articles = await getArticles();
+  const related = articlesForService(service, articles, services).map(
     (article) => ({ href: articlePath(article), title: article.title }),
   );
 
@@ -72,7 +75,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         createdAt: service.createdAt,
         updatedAt: service.updatedAt,
       })}
-      markdown={service.description}
+      markdown={withCurrentLinks(service.description, articles, services)}
       related={related}
       relatedTitle="Bu konudaki makaleler"
     />
