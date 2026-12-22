@@ -6,32 +6,59 @@ function withoutHidden(markdown: string): string {
     .replace(/\[\^[^\]\s]+\]/g, "");
 }
 
-// "2. trimesterde ..." is a sentence and keeps its number; list numbers go.
-// Same idea as writtenNumbers() in markdown-plugins.ts.
+// "2. trimesterde ..." starts a sentence, "2. eGFR" or "2. Kan" a list item.
+export const startsLikeSentence = (text: string) => /^[a-zçğıöşü]+(?![\p{L}-])/u.test(text);
+
+// A sentence keeps its number; list numbers go. Same idea as writtenNumbers()
+// in markdown-plugins.ts.
 function withoutListNumbers(markdown: string): string {
-  const markers = [...markdown.matchAll(/^[ \t]*(\d+)[.)][ \t]+(?=(\S))/gm)].map((match) => ({
-    number: Number(match[1]),
+  const markers = [...markdown.matchAll(/^([ \t]*)(\d+)[.)][ \t]+(?=(\S+))/gm)].map((match) => ({
+    indent: match[1].length,
+    number: Number(match[2]),
     start: match.index,
     end: match.index + match[0].length,
-    small: /\p{Ll}/u.test(match[2]),
+    sentence: startsLikeSentence(match[3]),
   }));
+  type Marker = (typeof markers)[number];
+  const isNextStep = (a?: Marker, b?: Marker) => {
+    if (!a || !b) return false;
+    // Only lines that belong to the item itself, such as a nested list, between.
+    const lines = markdown.slice(a.end, b.start).split("\n").slice(1, -1);
+    const adjacent = lines.every((line) => !line.trim() || line.search(/\S/) > a.indent);
+    return (
+      (adjacent && a.number === b.number) ||
+      (b.number === a.number + 1 && (adjacent || !b.sentence))
+    );
+  };
+  // The next marker with the same indentation is the next item of the list.
+  const nextOf = new Map<Marker, Marker>();
+  const previousOf = new Map<Marker, Marker>();
+  const lastAt = new Map<number, Marker>();
+  for (const marker of markers) {
+    const previous = lastAt.get(marker.indent);
+    if (previous) {
+      nextOf.set(previous, marker);
+      previousOf.set(marker, previous);
+    }
+    lastAt.set(marker.indent, marker);
+  }
+  const firstItem = markdown.search(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]/m);
   let result = "";
   let position = 0;
-  markers.forEach((marker, index) => {
-    const isStepAfter = (a?: typeof marker, b?: typeof marker) => {
-      if (!a || !b) return false;
-      const between = markdown.slice(a.end, b.start);
-      const adjacent = !/\n\s*\S/.test(between);
-      if (adjacent && a.number === b.number) return true;
-      return b.number === a.number + 1 && (adjacent || (!marker.small && !/^#{1,6}\s/m.test(between)));
-    };
+  for (const marker of markers) {
+    const lineBefore = markdown.slice(
+      markdown.lastIndexOf("\n", marker.start - 2) + 1,
+      marker.start,
+    );
     const isListItem =
-      isStepAfter(markers[index - 1], marker) ||
-      isStepAfter(marker, markers[index + 1]) ||
-      /(?:^|\n)[ \t]*[-*+][ \t][^\n]*\n$/.test(markdown.slice(position, marker.start));
+      isNextStep(previousOf.get(marker), marker) ||
+      isNextStep(marker, nextOf.get(marker)) ||
+      // Inside another list item.
+      (marker.indent > 1 && firstItem < marker.start) ||
+      /^[ \t]*[-*+][ \t]/.test(lineBefore);
     result += markdown.slice(position, isListItem ? marker.start : marker.end);
     position = marker.end;
-  });
+  }
   return result + markdown.slice(position);
 }
 

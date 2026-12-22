@@ -130,3 +130,21 @@ it("BH-252 a block after <br> keeps its footnotes and reference links", () => {
   expect(html).toContain('href="https://a.b/c"');
   expect(html).not.toContain("[^1]");
 });
+
+describe("BH-271 numbered lists stay lists", () => {
+  it.each([
+    ["1. Muayene\n2. Tetkikler\n   1. Kan\n   2. İdrar\n   3. Gaita\n3. Tedavi", "Muayene Tetkikler Kan İdrar Gaita Tedavi"],
+    ["1. Muayene\n2. Tetkikler\n   1. Kan sayımı\n3. Tedavi\n4. Takip", "Muayene Tetkikler Kan sayımı Tedavi Takip"],
+    ["1. Muayene\n\n   Ayrıntı.\n\n2. eGFR ölçümü\n\n   Ayrıntı.\n\n3. β-hCG", "Muayene Ayrıntı. eGFR ölçümü Ayrıntı. β-hCG"],
+    ["1. Muayene\n2. Tetkik\n\n### Kan\n\n3. Ultrason", "Muayene Tetkik Kan Ultrason"],
+  ])("%j", (markdown, expected) => {
+    expect(excerpt(markdown)).toBe(expected);
+  });
+
+  it.each([
+    ["1. Muayene\n\nx\n\n2. eGFR ölçümü\n\ny\n\n3. Takip", '<ol start="2">'],
+    ["1. Muayene\n2. Tetkik\n\n### Kan\n\n3. Ultrason", '<ol start="3">'],
+  ])("page: %j", (markdown, expected) => {
+    expect(render(markdown)).toContain(expected);
+  });
+});

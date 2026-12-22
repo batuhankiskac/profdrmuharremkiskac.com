@@ -26,6 +26,11 @@ const MAX_PATH_LENGTH = 200;
 const BOT_PATTERN = /bot|crawl|spider|headless|lighthouse/i;
 const ADS_PARAMS = ["gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"];
 const SEARCH_HOST = /(^|\.)(google|bing|yandex|duckduckgo|yahoo|ecosia)\./i;
+// Mail and document services of the search companies are not a search.
+const NOT_SEARCH_HOST = /^(mail|docs|drive|calendar|classroom)\.|^com\.google\.android\.gm$/i;
+// Android apps send their package name: android-app://com.instagram.android/
+const SOCIAL_APP =
+  /^(com\.google\.android\.(apps\.)?youtube|com\.(instagram|facebook|twitter|linkedin|pinterest|whatsapp)|org\.telegram)(\.|$)/i;
 const SOCIAL_HOST =
   /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|youtube\.com|youtu\.be|t\.co|twitter\.com|x\.com|linkedin\.com|lnkd\.in|tiktok\.com|pinterest\.com|whatsapp\.com|wa\.me|telegram\.org|t\.me)$/i;
 // Aynı hekime ait dört site; biri diğerinden gelen ziyaretçi "kardeş site" sayılır.
@@ -67,7 +72,8 @@ export function classifySource(
       return classifySource(from.search, "");
     }
     if ((SISTER_HOSTS as readonly string[]).includes(host)) return { source: "sister" };
-    if (SEARCH_HOST.test(host)) return { source: "organic" };
+    if (from.protocol === "android-app:" && SOCIAL_APP.test(host)) return { source: "social" };
+    if (SEARCH_HOST.test(host) && !NOT_SEARCH_HOST.test(host)) return { source: "organic" };
     if (SOCIAL_HOST.test(host)) return { source: "social" };
   } catch {
     // Geçersiz referrer other sayılır.

@@ -43,6 +43,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 24 | seed and migration scripts, crawler view, outages, API routes (executed against fakes) |
 | 25 | independent review of the changes made in rounds 21-23 |
 | 26 | visitor view: large system font, page zoom, phone in landscape, keyboard, translation, old tabs |
+| 27 | independent review of the changes made in rounds 24-26; visit sources on the statistics page; 26,000 random lists compared with the rendered page |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -125,6 +126,8 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-262 | `AnalyticsConsent.module.css` | STATE | keyboard focus went behind the cookie banner (rest of BH-130) | low | fixed | `tests/e2e/site.spec.ts` |
 | BH-263 | `MapEmbed.module.css`, `iletisim/page.module.css` | BND | the button that shows the map was cut off with a large font | low | fixed | `tests/e2e/site.spec.ts` |
 | BH-264 | `gizlilik/page.tsx` | CONTRACT | the public privacy page shows the note that it is an unreviewed template, and does not name everything the anonymous count stores | medium | question to owner | legal text, not changed |
+| BH-270 | `contact-stats.ts` | BND | links in Gmail, Yahoo Mail and the YouTube app counted as organic search; Android apps of Instagram and Facebook as "Diğer" | low | fixed | `tests/contact-stats.test.ts` |
+| BH-271 | `text.ts`, `markdown-plugins.ts` | BND | side effects of BH-250: numbers of nested lists in descriptions; steps such as "2. eGFR" or after a subheading lost their list style | low | fixed | `tests/pasted-text.test.tsx` |
 
 ## Rejected
 | candidate | reason |
@@ -180,6 +183,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | an uncached page waits for two timeouts (16 s) while Firestore hangs | Next.js runs the failed read again for the error page; rare |
 | 404 page of a removed article has no visible text without JavaScript | how Next.js answers `notFound()` on cached routes; status and noindex are correct |
 | sideways scroll at 320 px with a 200 % font | 10 to 80 px left; menu and buttons stay reachable |
+| `experimental.isrFlushToDisk: false` | after a restart a page changed or removed since the build could be served once in its build version, and the image cache would be off |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -224,3 +228,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 24 | scripts, crawler, outages | 6 | 3 | 2 | 0 |
 | 25 | side effects of rounds 21-23 | 6 | 6 | 0 | 0 |
 | 26 | visitor view | 6 | 5 | 0 | 0 |
+| 27 | side effects of rounds 24-26; visit sources | 4 | 4 | 0 | 0 |

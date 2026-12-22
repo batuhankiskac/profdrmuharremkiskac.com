@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { startsLikeSentence } from "./text";
 
 type MarkdownProps = ComponentProps<typeof ReactMarkdown>;
 
@@ -71,16 +72,16 @@ function splitByWrittenNumbers(list: MdastNode, source: string): MdastNode[] {
   return lists;
 }
 
-// The ordered list next to `index`, unless a heading starts another section.
+// The ordered list next to `index`.
 function neighbour(nodes: MdastNode[], index: number, step: 1 | -1): MdastNode | undefined {
-  for (let i = index + step; nodes[i] && nodes[i].type !== "heading"; i += step) {
-    if (isOrdered(nodes[i])) return nodes[i];
-  }
+  let i = index + step;
+  while (nodes[i] && !isOrdered(nodes[i])) i += step;
+  return nodes[i];
 }
 
 // "2. trimesterde ..." is a sentence, although Markdown reads a list with the
 // item number 2. A single item is a list only as a step of a longer one; a step
-// does not start with a small letter.
+// does not start with a word in small letters.
 function asSentence(nodes: MdastNode[], index: number): MdastNode {
   const list = nodes[index];
   if (!isOrdered(list) || list.children?.length !== 1) return list;
@@ -91,7 +92,7 @@ function asSentence(nodes: MdastNode[], index: number): MdastNode {
   const after = neighbour(nodes, index, 1);
   const isStep =
     (before && lastNumber(before) === number - 1) || (after && (after.start ?? 1) === number + 1);
-  if (isStep && !/^\p{Ll}/u.test(paragraph.children?.[0]?.value ?? "")) return list;
+  if (isStep && !startsLikeSentence(paragraph.children?.[0]?.value ?? "")) return list;
   return {
     ...paragraph,
     children: [{ type: "text", value: `${number}. ` }, ...(paragraph.children ?? [])],
