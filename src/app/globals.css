@@ -94,6 +94,7 @@ html {
 }
 
 body {
+  overflow-wrap: break-word;
   /* Eski modüller hâlâ bu adları kullanabilir. */
   --font-playfair: var(--font-display);
   --font-outfit: var(--font-body);

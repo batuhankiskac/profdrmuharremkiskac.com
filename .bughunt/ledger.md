@@ -42,6 +42,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 23 | the admin panel on a phone over weeks of use; text pasted from Word, WhatsApp and chats |
 | 24 | seed and migration scripts, crawler view, outages, API routes (executed against fakes) |
 | 25 | independent review of the changes made in rounds 21-23 |
+| 26 | visitor view: large system font, page zoom, phone in landscape, keyboard, translation, old tabs |
 
 ## Findings
 | id | file | cat | defect (one line) | severity | status | test / fix ref |
@@ -119,6 +120,11 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | BH-251 | `validation.ts` | BND | direction marks and leading no-break spaces in pasted text broke links and lists (rest of BH-232) | low | fixed | `tests/pasted-text.test.tsx` |
 | BH-252 | `markdown-plugins.ts` | BND | footnotes and reference links were lost in a block that starts with `<br>` (side effect of BH-211) | low | fixed | `tests/pasted-text.test.tsx` |
 | BH-253 | `ActionNotice.tsx`, `ApprovalActions.tsx` | STATE | a finished approval interrupted typing in another reject note; on a very slow connection the pause ended before the card was gone (side effects of BH-230) | medium | fixed | browser run |
+| BH-260 | `Header.module.css`, `button.module.css` | BND | with a large system font or page zoom the menu button was pushed off the screen and pages scrolled sideways | medium | fixed | `tests/e2e/site.spec.ts` |
+| BH-261 | `AnalyticsConsent.module.css` | BND | on a phone in landscape the cookie buttons were cut off or out of view | medium | fixed | `tests/e2e/site.spec.ts` |
+| BH-262 | `AnalyticsConsent.module.css` | STATE | keyboard focus went behind the cookie banner (rest of BH-130) | low | fixed | `tests/e2e/site.spec.ts` |
+| BH-263 | `MapEmbed.module.css`, `iletisim/page.module.css` | BND | the button that shows the map was cut off with a large font | low | fixed | `tests/e2e/site.spec.ts` |
+| BH-264 | `gizlilik/page.tsx` | CONTRACT | the public privacy page shows the note that it is an unreviewed template, and does not name everything the anonymous count stores | medium | question to owner | legal text, not changed |
 
 ## Rejected
 | candidate | reason |
@@ -173,6 +179,7 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | table rows pasted from Word without Markdown signs run together | needs a table editor; not a defect of the site |
 | an uncached page waits for two timeouts (16 s) while Firestore hangs | Next.js runs the failed read again for the error page; rare |
 | 404 page of a removed article has no visible text without JavaScript | how Next.js answers `notFound()` on cached routes; status and noindex are correct |
+| sideways scroll at 320 px with a 200 % font | 10 to 80 px left; menu and buttons stay reachable |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -216,3 +223,4 @@ BH-1 .. BH-5 are used by the earlier light round (see `tests/seo-fixes.test.ts`)
 | 23 | admin on a phone, pasted text | 7 | 6 | 1 | 0 |
 | 24 | scripts, crawler, outages | 6 | 3 | 2 | 0 |
 | 25 | side effects of rounds 21-23 | 6 | 6 | 0 | 0 |
+| 26 | visitor view | 6 | 5 | 0 | 0 |

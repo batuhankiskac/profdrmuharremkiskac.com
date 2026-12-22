@@ -14,8 +14,9 @@ import { contactLink, isActivePath, navigationLinks } from "@/data/navigation";
 import buttonStyles from "@/styles/button.module.css";
 import styles from "./Header.module.css";
 
-// Masaüstü genişlik. Header.module.css içindeki 1024px mobil kuralıyla birlikte değişmeli.
-const DESKTOP_MEDIA_QUERY = "(min-width: 1025px)";
+// Masaüstü genişlik (1025px; em, tarayıcının büyük yazı ayarını da izler).
+// Header.module.css içindeki 64em mobil kuralıyla birlikte değişmeli.
+const DESKTOP_MEDIA_QUERY = "(min-width: 64.0625em)";
 
 // Bu eşiğin üstünde üst çubuk incelir ve alt çizgi belirir.
 const SCROLLED_OFFSET = 8;

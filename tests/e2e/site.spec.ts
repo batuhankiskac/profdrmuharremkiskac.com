@@ -375,3 +375,80 @@ test("BH-222 çerez paneli gizlilik sayfasına gidince kapanır", async ({ page 
   await expect(page).toHaveURL(/\/gizlilik$/);
   await expect(dialog).toHaveCount(0);
 });
+
+test("BH-260 büyük yazı tipinde menü ve arama düğmeleri ekranda kalır", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Dar ekran düzeni");
+  for (const [width, fontSize] of [[360, 24], [390, 32], [320, 32], [240, 16]]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/");
+    await page.addStyleTag({ content: `html { font-size: ${fontSize}px !important }` });
+    const size = await page.evaluate(() => {
+      const right = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect().right;
+      return {
+        menu: document.querySelector("header button[aria-expanded]")!.getBoundingClientRect().width,
+        right: Math.max(right("header button[aria-expanded] span"), right('main a[href^="tel:"]')),
+      };
+    });
+    expect(size.menu, `${width}px`).toBe(44);
+    expect(size.right, `${width}px`).toBeLessThanOrEqual(width);
+  }
+});
+
+test("BH-261 yatay telefonda çerez düğmeleri görünür", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Dar ekran düzeni");
+  for (const [width, height] of [[568, 232], [568, 320], [667, 280], [667, 375]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/hakkinda");
+    for (const name of ["Reddet", "Kabul Et"]) {
+      const button = page.getByRole("button", { name });
+      await expect(button).toBeVisible();
+      await page.waitForTimeout(700); // entry animation
+      const reachable = await button.evaluate((element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return [top + 4, top + height - 4].every((y) =>
+          element.contains(document.elementFromPoint(left + width / 2, y)),
+        );
+      });
+      expect(reachable, `${width}x${height} ${name}`).toBe(true);
+    }
+  }
+});
+
+test("BH-262 klavye odağı çerez bandının altında kalmaz", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  const covered: string[] = [];
+  for (let step = 0; step < 60; step++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const element = document.activeElement!;
+      if (element.closest("aside")) return "end";
+      if (!element.closest("main")) return null;
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+      return hit?.closest("aside") ? element.textContent : null;
+    });
+    if (state === "end") break;
+    if (state) covered.push(state);
+  }
+  expect(covered).toEqual([]);
+});
+
+test("BH-263 harita düğmesi büyük yazı tipinde çerçevede kalır", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Dar ekran düzeni");
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/iletisim");
+  await page.getByRole("button", { name: "Reddet" }).click();
+  await page.addStyleTag({ content: "html { font-size: 32px !important }" });
+  const button = page.getByRole("button", { name: "Haritayı göster" });
+  const inside = await button.evaluate((element) => {
+    const frame = element.parentElement!.parentElement!.getBoundingClientRect();
+    return element.getBoundingClientRect().bottom <= frame.bottom;
+  });
+  expect(inside).toBe(true);
+  await button.click();
+  const box = await page.locator("main iframe").boundingBox();
+  expect(box!.height).toBeGreaterThan(300);
+});

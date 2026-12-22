@@ -26,6 +26,14 @@
     box-shadow var(--dur-base) var(--ease-out);
 }
 
+/* em: also true for a large system font. The text wraps before it leaves the screen. */
+@media (max-width: 30em) {
+  .button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 .button:active {
   transform: scale(0.98);
 }

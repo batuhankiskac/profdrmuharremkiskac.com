@@ -8,19 +8,21 @@
   flex: 1 1 0;
   min-width: 0;
   --btn-py: 0.75rem;
-  --btn-px: 1rem;
-  gap: 0.5rem;
+  --btn-px: min(1rem, 2.5vw);
+  gap: min(0.5rem, 2.5vw);
 }
 
 .call {
   composes: button primary from "../styles/button.module.css";
   box-shadow: var(--shadow-button);
+  font-size: min(0.95rem, 4.8vw);
 }
 
 .whatsapp {
   composes: button ghost from "../styles/button.module.css";
   background-color: var(--color-surface);
   color: var(--color-primary);
+  font-size: min(0.95rem, 4.8vw);
 }
 
 .call svg,
@@ -31,7 +33,7 @@
 }
 
 /* "screen": a printed page is this narrow too and would repeat the bar. */
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 64em) {
   /* Çubuğun yüksekliği; alt bilgi ve çerez bandı bunun üstünde kalır. */
   :global(body) {
     --mobile-bar-h: calc(72px + env(safe-area-inset-bottom, 0px));
