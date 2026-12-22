@@ -22,13 +22,26 @@ import {
 
 export type { FormState };
 
+// Actions that carry typed text report an ended session as a form error: the
+// redirect of requireAdmin() alone would discard the text.
+async function sessionError(): Promise<FormState | null> {
+  const verified = await requireAdmin().then(() => true, () => false);
+  if (verified) return null;
+  return {
+    error:
+      "Oturumunuz doğrulanamadı, kayıt yapılmadı. Yeni sekmede /login adresinden giriş yapıp bu sayfada tekrar kaydedin.",
+  };
+}
+
 export async function createService(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(serviceCollection, null, formData);
 }
 
 export async function updateService(id: string, _state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(serviceCollection, id, formData);
 }
 
@@ -38,12 +51,14 @@ export async function deleteService(id: string): Promise<FormState> {
 }
 
 export async function createArticle(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(articleCollection, null, formData);
 }
 
 export async function updateArticle(id: string, _state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(articleCollection, id, formData);
 }
 
@@ -53,7 +68,8 @@ export async function deleteArticle(id: string): Promise<FormState> {
 }
 
 export async function createVideo(_state: FormState, formData: FormData) {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   return saveContent(videoCollection, null, formData);
 }
 
@@ -80,7 +96,12 @@ export async function approveArticleAction(
 ): Promise<ApprovalState> {
   await requireAdmin();
   try {
-    const { publishAt } = await approveArticle(formId(formData));
+    const version = formData.get("version");
+    const { publishAt } = await approveArticle(
+      formId(formData),
+      undefined,
+      typeof version === "string" ? version : undefined,
+    );
     updateTag("articles");
     return {
       success: `Makale onaylandı, yayın tarihi: ${formatDateTime(publishAt)}`,
@@ -94,7 +115,8 @@ export async function rejectArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  const denied = await sessionError();
+  if (denied) return denied;
   try {
     const note = formData.get("note");
     await rejectArticle(formId(formData), typeof note === "string" ? note : "");

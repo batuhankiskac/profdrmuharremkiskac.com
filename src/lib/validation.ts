@@ -54,18 +54,46 @@ function assertWithinLimit(name: string, value: string, maxLength: number) {
   }
 }
 
+// Text pasted from Word, WhatsApp or a chat brings invisible characters (soft
+// hyphen, zero-width space, direction marks) that end up in addresses and links, and
+// no-break spaces that keep "##" or "-" from being read as Markdown. The
+// zero-width joiner stays: emoji need it.
+function cleanPasted(value: string): string {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, "")
+    .replace(/^[ \t\u00A0]+/gm, (indent) => indent.replace(/\u00A0/g, " "))
+    .replace(/^([ \t]*(?:#{1,6}|[-*+]|\d+[.)]))\u00A0+/gm, "$1 ");
+}
+
 export function requiredText(
   formData: FormData,
   name: string,
   maxLength: number,
 ): string {
   const value = formData.get(name);
-  if (typeof value !== "string" || !value.trim()) {
+  if (typeof value !== "string") {
     throw new FormError(`${fieldLabel(name)} alanı zorunludur.`);
   }
-  const trimmed = value.trim();
+  // Browsers submit textarea line breaks as CRLF; store and count them as LF.
+  const trimmed = cleanPasted(value).trim();
+  if (!trimmed) throw new FormError(`${fieldLabel(name)} alanı zorunludur.`);
   assertWithinLimit(name, trimmed, maxLength);
   return trimmed;
+}
+
+// Markdown body: pasted "•" lines are lists.
+export function requiredMarkdown(
+  formData: FormData,
+  name: string,
+  maxLength: number,
+): string {
+  const value = requiredText(formData, name, maxLength).replace(
+    /^([ \t]*)[•●▪‣◦][ \t\u00A0]*(?=\S)/gm,
+    "$1- ",
+  );
+  assertWithinLimit(name, value, maxLength);
+  return value;
 }
 
 // Önce satırlara ayrılır, sonra temizlenmiş satırların toplam uzunluğu sınanır.
@@ -76,7 +104,7 @@ export function optionalLines(
 ): string[] {
   const value = formData.get(name);
   if (typeof value !== "string") return [];
-  const lines = value
+  const lines = cleanPasted(value)
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);

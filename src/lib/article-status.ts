@@ -54,3 +54,15 @@ export function effectivePublishedAt(a: {
 }): string | null {
   return a.publishAt ?? a.createdAt;
 }
+
+// Approving an article sets updatedAt days before publishAt, so a modification
+// date before the publication date counts as the publication date.
+export function effectiveModifiedAt(a: {
+  publishAt?: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}): string | null {
+  const published = effectivePublishedAt(a);
+  if (!a.updatedAt || !published) return a.updatedAt ?? published;
+  return a.updatedAt > published ? a.updatedAt : published;
+}

@@ -35,6 +35,7 @@
 }
 
 .display {
+  overflow-wrap: anywhere;
   font-size: var(--step-5);
   line-height: 1;
   letter-spacing: var(--display-tracking, -0.03em);

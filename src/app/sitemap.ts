@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { effectiveModifiedAt } from "@/lib/article-status";
 import { getArticles, getServices, getVideos } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import type { ArticleSummary, Service } from "@/types/content";
@@ -32,19 +33,19 @@ async function readOrEmpty<T>(label: string, read: () => Promise<T[]>): Promise<
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, services] = await Promise.all([
+  // Video sayfası boşken haritaya eklenmez: boş sayfa dizine girmesin.
+  const [articles, services, videos] = await Promise.all([
     readOrEmpty<ArticleSummary>("makaleler", getArticles),
     readOrEmpty<Service>("hizmetler", getServices),
+    readOrEmpty("videolar", getVideos),
   ]);
-  // Video sayfası boşken haritaya eklenmez: boş sayfa dizine girmesin.
-  const videos = await readOrEmpty("videolar", getVideos);
 
   return [
     ...staticRoutes.map((path) => ({ url: `${SITE_URL}${path}` })),
     ...(videos.length > 0 ? [{ url: `${SITE_URL}/videolar` }] : []),
     ...articles.map((article) => ({
       url: `${SITE_URL}/makaleler/${article.slug || article.id}`,
-      lastModified: article.updatedAt ?? article.createdAt ?? undefined,
+      lastModified: effectiveModifiedAt(article) ?? undefined,
     })),
     ...services.map((service) => ({
       url: `${SITE_URL}/hizmetler/${service.slug || service.id}`,

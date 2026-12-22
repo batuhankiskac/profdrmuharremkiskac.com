@@ -10,6 +10,22 @@ import {
 } from "@/lib/contact-stats";
 
 describe("classifySource", () => {
+  it.each([
+    ["https://mail.google.com/", "other"],
+    ["https://mail.yahoo.com/", "other"],
+    ["https://docs.google.com/", "other"],
+    ["android-app://com.google.android.gm/", "other"],
+    ["android-app://com.google.android.googlequicksearchbox/", "organic"],
+    ["android-app://com.google.android.youtube/", "social"],
+    ["android-app://com.instagram.android/", "social"],
+    ["android-app://com.facebook.katana/", "social"],
+    ["android-app://org.telegram.messenger/", "social"],
+    ["https://yandex.com.tr/", "organic"],
+    ["https://news.google.com/", "organic"],
+  ])("BH-270 %s is %s", (referrer, source) => {
+    expect(classifySource("", referrer)).toEqual({ source });
+  });
+
   it("reklam parametrelerini tanır ve yalnız sayısal kampanya kimliğini tutar", () => {
     expect(classifySource("?gclid=abc&gad_campaignid=123", "")).toEqual({
       source: "ads",

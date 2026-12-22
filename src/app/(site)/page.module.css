@@ -278,6 +278,8 @@
 
   .primaryCta,
   .ghostCta {
+    min-width: 0;
+    white-space: normal;
     --btn-py: 0.85rem;
     --btn-px: 1.25rem;
     flex: 1 1 100%;

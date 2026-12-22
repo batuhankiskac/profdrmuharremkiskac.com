@@ -92,7 +92,8 @@
 
 /* Harita çerçevesi: köşe yarıçapı MapEmbed çerçevesiyle aynı. */
 .map {
-  height: clamp(340px, 60vh, 560px);
+  display: grid;
+  min-height: clamp(340px, 60vh, 560px);
   border-radius: var(--radius-lg);
 }
 

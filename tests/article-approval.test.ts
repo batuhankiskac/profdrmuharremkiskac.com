@@ -36,6 +36,7 @@ import {
   unscheduleArticle,
   REVIEW_NOTE_MAX,
 } from "@/lib/article-approval";
+import { textVersion } from "@/lib/text-version";
 import { FormError } from "@/lib/validation";
 
 type Doc = Record<string, unknown>;
@@ -282,6 +283,22 @@ describe("approveArticle (AC10)", () => {
     }
   });
 
+  it("BH-302 metin, onay sayfası açıldıktan sonra değiştiyse onaylamaz", async () => {
+    const article = pending();
+    setup({ "articles/a1": article });
+    const seen = textVersion("articles", article);
+    fs.store.set("articles/a1", { ...article, content: "Başka bir metin" });
+
+    const err = await approveArticle("a1", NOW, seen).catch((e) => e);
+    expect(err).toBeInstanceOf(FormError);
+    expect(err.message).toContain("onaylanmadı");
+    expect(fs.store.get("articles/a1")!.status).toBe("pending");
+
+    fs.store.set("articles/a1", article);
+    await approveArticle("a1", NOW, seen);
+    expect(fs.store.get("articles/a1")!.status).toBe("scheduled");
+  });
+
   it("var olmayan makale için 'Makale bulunamadı' hatası verir ve yazmaz", async () => {
     setup({});
 
@@ -322,13 +339,21 @@ describe("rejectArticle (AC11)", () => {
     expect(fs.log.some((e) => e.startsWith("delete:"))).toBe(false);
   });
 
+  // BH-233: a longer note used to be cut without a word.
   it("not 1000 karakterle sınırlanır", async () => {
     setup({ "articles/a1": pending() });
     expect(REVIEW_NOTE_MAX).toBe(1000);
 
-    await rejectArticle("a1", "x".repeat(1500));
+    await expect(rejectArticle("a1", "x".repeat(1001))).rejects.toThrow("en fazla 1000");
+    expect(fs.store.get("articles/a1")!.status).toBe("pending");
+  });
 
-    expect((fs.store.get("articles/a1")!.reviewNote as string).length).toBe(1000);
+  // BH-111: browsers send textarea line breaks as CRLF.
+  it("satır sonları sınırda iki karakter sayılmaz", async () => {
+    setup({ "articles/a1": pending() });
+    const typed = `${"x".repeat(499)}\n${"y".repeat(500)}`;
+    await rejectArticle("a1", typed.replace("\n", "\r\n"));
+    expect(fs.store.get("articles/a1")!.reviewNote).toBe(typed);
   });
 
   it.each(["", "   \n "])("boş not (%j) reviewNote alanını siler", async (note) => {

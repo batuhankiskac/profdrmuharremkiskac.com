@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { readContactSummary } from "@/lib/contact-stats-server";
 import {
   contactRate,
@@ -67,6 +68,7 @@ const HEAD = (
 );
 
 export default async function MeasurementPage() {
+  await requireAdmin();
   let summary: ContactSummary | null = null;
   try {
     summary = await readContactSummary(30);

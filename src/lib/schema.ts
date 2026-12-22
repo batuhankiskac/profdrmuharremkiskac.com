@@ -1,6 +1,9 @@
 import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
+import { effectiveModifiedAt } from "@/lib/article-status";
+import { cleanCitation } from "@/lib/markdown-media";
 import { SITE_NAME } from "@/lib/metadata";
+import { istanbulDayKey } from "@/lib/publish-schedule";
 import { SITE_URL } from "@/lib/site";
 
 // Yapılandırılmış veri düğümleri sabit @id'lerle birbirine bağlanır; sayfa
@@ -126,7 +129,7 @@ export function detailSchema({
   citations = [],
 }: DetailSchemaOptions) {
   const url = `${SITE_URL}${path}`;
-  const modified = updatedAt ?? createdAt;
+  const modified = effectiveModifiedAt({ publishAt: publishedAt, createdAt, updatedAt });
   const published = publishedAt ?? createdAt;
   const section =
     kind === "article"
@@ -142,7 +145,7 @@ export function detailSchema({
     inLanguage: "tr-TR",
     isPartOf: { "@id": WEBSITE_ID },
     reviewedBy: { "@id": PERSON_ID },
-    ...(modified ? { lastReviewed: modified.slice(0, 10) } : {}),
+    ...(modified ? { lastReviewed: istanbulDayKey(new Date(modified)) } : {}),
     ...(imageUrl ? { primaryImageOfPage: imageUrl } : {}),
     breadcrumb: breadcrumb([
       { name: "Ana Sayfa", path: "" },
@@ -164,7 +167,7 @@ export function detailSchema({
       ...(imageUrl ? { image: imageUrl } : {}),
       ...(published ? { datePublished: published } : {}),
       ...(modified ? { dateModified: modified } : {}),
-      ...(citations.length > 0 ? { citation: citations } : {}),
+      ...(citations.length > 0 ? { citation: citations.map(cleanCitation) } : {}),
     });
   }
 

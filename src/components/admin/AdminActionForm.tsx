@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import type { FormState } from "@/app/admin/actions";
 import { IMAGE_TOO_LARGE_MESSAGE, MAX_UPLOAD_BYTES } from "@/lib/validation";
+import { settle } from "./settle";
 import SubmitButton from "./SubmitButton";
 import styles from "./AdminForm.module.css";
 
@@ -17,7 +18,10 @@ export default function AdminActionForm({
   submitLabel,
   children,
 }: AdminActionFormProps) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(
+    (state, formData) => settle(() => action(state, formData)),
+    {},
+  );
   const [clientError, setClientError] = useState<string | null>(null);
   const error = clientError ?? state.error;
 
@@ -30,6 +34,11 @@ export default function AdminActionForm({
     const image = formData.get("image");
     if (image instanceof File && image.size > MAX_UPLOAD_BYTES) {
       setClientError(IMAGE_TOO_LARGE_MESSAGE);
+      return;
+    }
+    // Without a chosen file the browser sends a nameless empty one.
+    if (image instanceof File && image.name && image.size === 0) {
+      setClientError("Seçilen görsel dosyası boş. Lütfen dosyayı yeniden indirip seçin ya da başka bir görsel kullanın.");
       return;
     }
     setClientError(null);

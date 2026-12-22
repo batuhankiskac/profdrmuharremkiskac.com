@@ -1,6 +1,6 @@
 /* Üst çubuk: yapışkan, yarı saydam kâğıt zemin. Bulanıklık ::before'da
    durur; header üzerinde backdrop-filter olsaydı mobil menü (fixed) onun
-   içinde kalırdı. Mobil menü kırılımı Header.tsx'teki 1025px ile eşleşmeli. */
+   içinde kalırdı. Mobil menü kırılımı Header.tsx'teki 64.0625em ile eşleşmeli. */
 .header {
   --header-current: var(--header-h);
 
@@ -39,8 +39,10 @@
 }
 
 .logo {
+  min-width: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.25rem;
+  /* A large system font must not push the menu button off the screen. */
+  font-size: min(1.25rem, 6.4vw);
   font-weight: var(--heading-weight);
   line-height: 1;
   letter-spacing: -0.01em;
@@ -114,6 +116,7 @@
 
 .hamburger {
   display: none;
+  flex: none;
   position: relative;
   z-index: 120;
   flex-direction: column;
@@ -139,6 +142,13 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 
+/* High contrast mode replaces background colours with the page background. */
+@media (forced-colors: active) {
+  .hamburger span {
+    background-color: ButtonText;
+  }
+}
+
 .hamburger.open span:nth-child(1) {
   transform: translateY(4.25px) rotate(45deg);
 }
@@ -147,8 +157,8 @@
   transform: translateY(-4.25px) rotate(-45deg);
 }
 
-/* Mobil menü kırılımı; Header.tsx içindeki DESKTOP_MEDIA_QUERY (1025px) ile eşleşmeli. */
-@media (max-width: 1024px) {
+/* Mobil menü kırılımı; Header.tsx içindeki DESKTOP_MEDIA_QUERY (64.0625em) ile eşleşmeli. */
+@media (max-width: 64em) {
   .hamburger {
     display: flex;
   }

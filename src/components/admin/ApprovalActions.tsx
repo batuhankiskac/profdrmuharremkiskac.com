@@ -1,35 +1,46 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useContext, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
   type FormState,
 } from "@/app/admin/actions";
+import { NoticeContext, useNoticeAction } from "./ActionNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
 type StateWithSuccess = FormState & { success?: string };
 
-export function ApprovalActions({ id }: { id: string }) {
+export function ApprovalActions({ id, version }: { id: string; version: string }) {
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
-  >(approveArticleAction, {});
+  >(useNoticeAction<StateWithSuccess>(approveArticleAction), {});
   const [rejectState, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
-  >(rejectArticleAction, {});
+  >(useNoticeAction<StateWithSuccess>(rejectArticleAction), {});
   const [rejectOpen, setRejectOpen] = useState(false);
-  const busy = approving || rejecting;
+  const { paused } = useContext(NoticeContext);
+  const running = approving || rejecting;
+  const busy = running || paused;
   const error = approveState.error ?? rejectState.error;
-  const success = approveState.success ?? rejectState.success;
+
+  // onSubmit instead of a form action: React resets the form after an action,
+  // so a failed one would erase the note.
+  const handleReject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => rejectForm(formData));
+  };
 
   return (
     <div className={styles.actions}>
       <div className={styles.row}>
         <form action={approveForm} className={styles.form}>
           <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="version" value={version} />
           <SubmitButton
             className={styles.approve}
             pendingText="Onaylanıyor..."
@@ -51,16 +62,15 @@ export function ApprovalActions({ id }: { id: string }) {
       </div>
 
       {rejectOpen && (
-        <form action={rejectForm} className={styles.rejectForm}>
+        <form onSubmit={handleReject} className={styles.rejectForm}>
           <input type="hidden" name="id" value={id} />
           <label htmlFor={`note-${id}`}>Red notu (isteğe bağlı)</label>
           <textarea
             id={`note-${id}`}
             name="note"
             rows={3}
-            maxLength={1000}
             placeholder="Neden reddedildiğini kısaca yazabilirsiniz."
-            disabled={busy}
+            disabled={running}
           />
           <SubmitButton
             className={styles.confirmReject}
@@ -76,11 +86,6 @@ export function ApprovalActions({ id }: { id: string }) {
       {error && (
         <p className={styles.error} role="alert">
           {error}
-        </p>
-      )}
-      {success && (
-        <p className={styles.success} role="status">
-          {success}
         </p>
       )}
     </div>

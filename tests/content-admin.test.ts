@@ -53,8 +53,10 @@ import { FormError } from "@/lib/validation";
 const docRef = { id: "doc-1" };
 // doc(id) mevcut belge referansını, doc() ise yeni belge için set() içeren nesneyi döner.
 const docFn = (id?: string) => (id ? docRef : { set: mocks.set });
+const sameImage = vi.fn(async () => ({ empty: true }));
+const where = vi.fn(() => ({ limit: () => ({ get: sameImage }) }));
 const db = {
-  collection: vi.fn((): { doc: typeof docFn } => ({ doc: docFn })),
+  collection: vi.fn((): { doc: typeof docFn; where: typeof where } => ({ doc: docFn, where })),
   runTransaction: vi.fn(async (work: (tx: typeof mocks.tx) => unknown) =>
     work(mocks.tx),
   ),
@@ -179,7 +181,7 @@ describe("saveContent (oluşturma)", () => {
     );
     consoleError.mockRestore();
 
-    expect(result).toEqual({ error: "İşlem tamamlanamadı. Lütfen tekrar deneyin." });
+    expect(result.error).toContain("İşlem tamamlanamadı");
     expect(mocks.deleteImage).toHaveBeenCalledWith(
       "https://img/new",
       "articles/new.webp",
@@ -259,6 +261,24 @@ describe("saveContent (güncelleme)", () => {
     expect(mocks.updateTag).toHaveBeenCalledWith("articles");
   });
 
+  it("BH-282 değişiklik yapılmadan kaydedilince güncelleme tarihi değişmez", async () => {
+    const stored = { title: "Başlık", summary: "Özet", content: "Metin", citations: ["K1"] };
+    const same = { title: "Başlık", summary: "Özet", content: "Metin", citations: "K1" };
+    mocks.tx.get.mockResolvedValue({ exists: true, data: () => stored });
+    const updated = async (data: FormData) => {
+      mocks.tx.update.mockClear();
+      await expect(saveContent(articleCollection, "doc-1", data)).rejects.toThrow("NEXT_REDIRECT");
+      return "updatedAt" in mocks.tx.update.mock.calls[0][1];
+    };
+    expect(await updated(form(same))).toBe(false);
+    expect(await updated(form({ ...same, content: "Yeni metin" }))).toBe(true);
+    // BH-300: written by a script, with details the form always removes.
+    Object.assign(stored, { title: "Başlık ", content: "Metin\n", citations: [" K1", ""] });
+    expect(await updated(form(same))).toBe(false);
+    mocks.uploadImage.mockResolvedValue({ imageUrl: "https://img/n", imagePath: "n" });
+    expect(await updated(form(same, png()))).toBe(true);
+  });
+
   it("yeni görsel yoksa mevcut görseli korur ve hiçbir görseli silmez", async () => {
     mocks.tx.get.mockResolvedValue({
       exists: true,
@@ -294,6 +314,35 @@ describe("saveContent (güncelleme)", () => {
     expect(mocks.tx.update).not.toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
+});
+
+describe("BH-301 bir görseli birden çok belge kullanıyorsa dosya kalır", () => {
+  const image = { imageUrl: "https://img/shared", imagePath: "articles/shared.webp" };
+
+  it("silmede ve değiştirmede korunur, sorgu başarısızsa da korunur", async () => {
+    mocks.tx.get.mockResolvedValue({ exists: true, docs: [], data: () => image });
+    mocks.uploadImage.mockResolvedValue({ imageUrl: "https://img/new", imagePath: "n" });
+    sameImage.mockResolvedValueOnce({ empty: false });
+    expect(await deleteContent(videoCollection, "doc-1")).toEqual({});
+    sameImage.mockResolvedValueOnce({ empty: false });
+    await expect(
+      saveContent(articleCollection, "doc-1", form(articleFields, png())),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    sameImage.mockRejectedValueOnce(new Error("down"));
+    expect(await deleteContent(videoCollection, "doc-1")).toEqual({});
+    expect(mocks.deleteImage).not.toHaveBeenCalled();
+    expect(where).toHaveBeenCalledWith("imageUrl", "==", "https://img/shared");
+  });
+});
+
+it("BH-310 kayıt yazılmış ama yanıtı hata olarak dönmüşse yeni görsel silinmez", async () => {
+  mocks.uploadImage.mockResolvedValue({ imageUrl: "https://img/new", imagePath: "n" });
+  mocks.set.mockRejectedValueOnce(new Error("DEADLINE_EXCEEDED"));
+  sameImage.mockResolvedValueOnce({ empty: false }); // the document is stored
+  const result = await saveContent(articleCollection, null, form(articleFields, png()));
+  expect(result.error).toContain("listeyi kontrol edin");
+  expect(where).toHaveBeenCalledWith("imageUrl", "==", "https://img/new");
+  expect(mocks.deleteImage).not.toHaveBeenCalled();
 });
 
 describe("deleteContent", () => {

@@ -1,6 +1,8 @@
 import "server-only";
 
 import { FieldValue } from "firebase-admin/firestore";
+import { ADS_CAMPAIGN_NAMES } from "./ads-campaigns";
+import { articlePath, getArticles, getServices, servicePath } from "./content";
 import { getAdminDb } from "./firebase-admin";
 import { SITE_URL } from "./site";
 import {
@@ -18,6 +20,47 @@ const COLLECTION = "contactStats";
 const SITE_KEY = new URL(SITE_URL).host.replace(/^www\./, "");
 const docId = (date: string) => `${SITE_KEY}_${date}`;
 
+// All events of a day share one document, so its number of keys must stay small.
+const STATIC_PAGES = [
+  "/",
+  "/hakkinda",
+  "/hizmetler",
+  "/makaleler",
+  "/videolar",
+  "/iletisim",
+  "/gizlilik",
+];
+const OTHER_PAGES = "/diğer";
+const MAX_UNNAMED_CAMPAIGNS = 100;
+
+// Pages that exist are counted one by one, all other addresses together.
+async function countedPage(value: string): Promise<string> {
+  const path = value.replace(/(.)\/+$/, "$1");
+  if (STATIC_PAGES.includes(path)) return path;
+  try {
+    // Both lists come from the data cache.
+    const [articles, services] = await Promise.all([getArticles(), getServices()]);
+    if ([...articles.map(articlePath), ...services.map(servicePath)].includes(path)) return path;
+  } catch {
+    // The click itself is still counted.
+  }
+  return OTHER_PAGES;
+}
+
+const unnamedCampaigns = { date: "", ids: new Set<string>() };
+
+function countedCampaign(id: string | undefined, date: string): string | undefined {
+  if (!id || Object.hasOwn(ADS_CAMPAIGN_NAMES, id)) return id;
+  if (unnamedCampaigns.date !== date) {
+    unnamedCampaigns.date = date;
+    unnamedCampaigns.ids.clear();
+  }
+  const { ids } = unnamedCampaigns;
+  if (!ids.has(id) && ids.size >= MAX_UNNAMED_CAMPAIGNS) return undefined;
+  ids.add(id);
+  return id;
+}
+
 export async function recordContactEvent(
   payload: ContactEventPayload,
   now = new Date(),
@@ -25,10 +68,16 @@ export async function recordContactEvent(
   const db = getAdminDb();
   if (!db) return;
   const date = istanbulDate(now);
+  const counted = {
+    ...payload,
+    // Visits are not stored per page.
+    path: payload.event === "landing" ? payload.path : await countedPage(payload.path),
+    campaign: countedCampaign(payload.campaign, date),
+  };
   await db
     .collection(COLLECTION)
     .doc(docId(date))
-    .set(buildIncrementData(payload, date, FieldValue.increment(1)), {
+    .set(buildIncrementData(counted, date, FieldValue.increment(1)), {
       merge: true,
     });
 }

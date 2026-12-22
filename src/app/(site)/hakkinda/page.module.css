@@ -111,6 +111,7 @@
 .item {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   padding: 1.1rem 0 1.1rem 2rem;
 }

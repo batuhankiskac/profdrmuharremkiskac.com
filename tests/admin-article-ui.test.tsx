@@ -65,13 +65,14 @@ vi.mock("@/lib/content-admin-read", () => ({
   listPendingArticles: mocks.listPendingArticles,
   listScheduledArticles: mocks.listScheduledArticles,
   countPending: mocks.countPending,
+  listAllServices: vi.fn(async () => []),
+  listAllVideos: vi.fn(async () => []),
 }));
 vi.mock("@/lib/content", () => ({
   getArticle: mocks.getArticle,
   getArticles: mocks.getArticles,
   getServices: vi.fn(async () => []),
   getVideos: vi.fn(async () => []),
-  getService: vi.fn(async () => null),
   resolveArticleParam: vi.fn(async (param: string) => ({
     id: param,
     slug: param,

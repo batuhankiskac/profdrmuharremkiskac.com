@@ -99,3 +99,10 @@ describe("makale → hizmet eşleştirmesi", () => {
     expect(serviceForTopic({ title: "Ozon" }, [])).toBeNull();
   });
 });
+
+it("BH-280 a newer service with a similar address does not take over the articles", () => {
+  const list = toRefs(["ozon-tedavisi-ozonterapi-2", "ozon-sauna", ...SLUGS]);
+  expect(serviceForTopic({ title: "Ozon Tedavisi Nedir?" }, list)?.slug).toBe(
+    "ozon-tedavisi-ozonterapi",
+  );
+});

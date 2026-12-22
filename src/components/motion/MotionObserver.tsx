@@ -104,7 +104,16 @@ export default function MotionObserver() {
     });
     mutations.observe(document.body, { childList: true, subtree: true });
 
+    // Yazdırmada henüz kaydırılmamış bölümler boş çıkmasın.
+    const showAll = () => {
+      observer.disconnect();
+      hidden.forEach((animation) => animation.cancel());
+      hidden.clear();
+    };
+    window.addEventListener("beforeprint", showAll);
+
     return () => {
+      window.removeEventListener("beforeprint", showAll);
       observer.disconnect();
       mutations.disconnect();
       hidden.forEach((animation) => animation.cancel());

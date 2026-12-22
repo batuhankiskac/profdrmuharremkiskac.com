@@ -51,11 +51,22 @@ function writeConsent(value: Exclude<ConsentState, null>) {
 }
 
 function subscribe(listener: () => void) {
+  // Başka sekmede verilen tercih önce dataLayer'a yazılır, sonra bileşen
+  // güncellenir; aksi hâlde GTM izin güncellemesinden önce yüklenirdi.
+  const handleStorage = (event: StorageEvent) => {
+    if (
+      event.key === CONSENT_STORAGE_KEY &&
+      (event.newValue === "accepted" || event.newValue === "rejected")
+    ) {
+      updateConsent(event.newValue);
+    }
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", handleStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", handleStorage);
   };
 }
 
@@ -135,20 +146,6 @@ export default function AnalyticsConsent() {
     if (consent === "accepted") loadGtm();
   }, [consent]);
 
-  // Başka sekmede verilen tercih bu sekmedeki GTM'e de iletilir.
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (
-        event.key === CONSENT_STORAGE_KEY &&
-        (event.newValue === "accepted" || event.newValue === "rejected")
-      ) {
-        updateConsent(event.newValue);
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
-
   const choose = (value: Exclude<ConsentState, null>) => {
     updateConsent(value);
     writeConsent(value);
@@ -173,7 +170,15 @@ export default function AnalyticsConsent() {
       <p id={DESCRIPTION_ID}>
         Site deneyimini ve reklam dönüşümlerini ölçmek için isteğe bağlı analiz
         çerezleri kullanıyoruz. Ayrıntılar ve haklarınız için{" "}
-        <Link href="/gizlilik" prefetch={false}>
+        <Link
+          href="/gizlilik"
+          prefetch={false}
+          onNavigate={() => {
+            // The panel would cover the page it leads to.
+            returnFocusRef.current = null;
+            setShowPreferences(false);
+          }}
+        >
           Gizlilik ve Çerez Politikası
         </Link>{" "}
         sayfasını inceleyebilirsiniz.

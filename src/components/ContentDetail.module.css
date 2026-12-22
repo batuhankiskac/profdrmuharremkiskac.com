@@ -177,16 +177,9 @@
   background: var(--color-accent);
 }
 
-.prose ol {
-  counter-reset: item;
-}
-
-.prose ol > li {
-  counter-increment: item;
-}
-
 .prose ol > li::before {
-  content: counter(item, decimal-leading-zero);
+  /* The built-in counter knows the number a list starts with. */
+  content: counter(list-item, decimal-leading-zero);
   position: absolute;
   left: 0;
   top: 0.3em;
@@ -266,6 +259,8 @@
 .prose th,
 .prose td {
   padding: 0.75rem 1rem 0.75rem 0;
+  /* "anywhere" would split words into letters instead of letting it scroll. */
+  overflow-wrap: break-word;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--color-line);

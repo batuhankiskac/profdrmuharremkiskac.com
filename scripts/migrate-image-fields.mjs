@@ -1,5 +1,5 @@
 import { cert, initializeApp } from "firebase-admin/app";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getFirestore } from "firebase-admin/firestore";
 
 // src/lib/validation.ts içindeki parsePrivateKey ile aynı kurallar: base64
 // değeri önceliklidir, tırnaklar kaldırılır, kaçışlı \n gerçek satır sonuna çevrilir.
@@ -20,7 +20,7 @@ function parsePrivateKey(env) {
 }
 
 const projectId =
-  process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
 const privateKey = parsePrivateKey(process.env);
 
@@ -47,10 +47,9 @@ for (const collectionName of collections) {
   for (let index = 0; index < updates.length; index += 400) {
     const batch = db.batch();
     for (const document of updates.slice(index, index + 400)) {
-      batch.update(document.ref, {
-        imageUrl: document.data().image,
-        updatedAt: FieldValue.serverTimestamp(),
-      });
+      // updatedAt stays: the page does not change, and it is shown to visitors
+      // and search engines as the date of the last edit.
+      batch.update(document.ref, { imageUrl: document.data().image });
     }
     await batch.commit();
   }

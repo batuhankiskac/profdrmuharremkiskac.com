@@ -24,9 +24,12 @@ export interface UploadedImage {
 
 async function processImage(source: Buffer): Promise<Buffer> {
   const image = sharp(source, { limitInputPixels: MAX_INPUT_PIXELS });
-  const metadata = await image.metadata().catch(() => {
-    throw new FormError(UNREADABLE_IMAGE_MESSAGE);
-  });
+  // Read without the limit, otherwise the size check below never gets to run.
+  const metadata = await sharp(source, { limitInputPixels: false })
+    .metadata()
+    .catch(() => {
+      throw new FormError(UNREADABLE_IMAGE_MESSAGE);
+    });
   if (!metadata.format || !ALLOWED_FORMATS.has(metadata.format)) {
     throw new FormError(IMAGE_TYPE_MESSAGE);
   }
@@ -112,19 +115,23 @@ export async function deleteImage(
   imageUrl: string | null,
   imagePath?: string | null,
 ): Promise<void> {
-  const storage = getAdminStorage();
-  if (!storage) return;
-  const bucket = storage.bucket();
+  if (!imageUrl && !imagePath) return;
 
-  let targetPath = imagePath || null;
-  if (!targetPath && imageUrl) {
-    // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
-    const ref = parseDownloadUrl(imageUrl);
-    if (ref && ref.bucket === bucket.name) targetPath = ref.path;
-  }
-  if (!targetPath) return;
-
+  // Never throws: the document is already saved or deleted at this point.
   try {
+    const storage = getAdminStorage();
+    if (!storage) return;
+    // bucket() throws when no bucket is configured.
+    const bucket = storage.bucket();
+
+    let targetPath = imagePath || null;
+    if (!targetPath && imageUrl) {
+      // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
+      const ref = parseDownloadUrl(imageUrl);
+      if (ref && ref.bucket === bucket.name) targetPath = ref.path;
+    }
+    if (!targetPath) return;
+
     await bucket.file(targetPath).delete({ ignoreNotFound: true });
   } catch (error) {
     console.error("Eski görsel silinemedi:", error);

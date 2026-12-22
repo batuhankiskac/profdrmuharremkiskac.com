@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { AdminForm } from "@/components/admin/AdminForm";
 import ArticleFields from "@/components/admin/ArticleFields";
+import { requireAdmin } from "@/lib/auth";
 import { getArticleForAdmin } from "@/lib/content-admin-read";
+import { textVersion } from "@/lib/text-version";
 import { updateArticle } from "../../../actions";
 
 export default async function EditArticlePage({
@@ -9,6 +11,7 @@ export default async function EditArticlePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
   const article = await getArticleForAdmin(id);
   if (!article) notFound();
@@ -19,6 +22,7 @@ export default async function EditArticlePage({
       action={updateArticle.bind(null, id)}
       submitLabel="Güncelle"
     >
+      <input type="hidden" name="version" value={textVersion("articles", { ...article })} />
       <ArticleFields article={article} />
     </AdminForm>
   );

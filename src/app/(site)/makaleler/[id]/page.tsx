@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import ContentDetail from "@/components/ContentDetail";
-import { effectivePublishedAt } from "@/lib/article-status";
+import { effectiveModifiedAt, effectivePublishedAt } from "@/lib/article-status";
 import {
   articlePath,
   getArticle,
@@ -41,7 +41,7 @@ export async function generateMetadata({
     image: article.imageUrl,
     type: "article",
     publishedTime: effectivePublishedAt(article),
-    modifiedTime: article.updatedAt,
+    modifiedTime: effectiveModifiedAt(article),
   });
 }
 
@@ -73,7 +73,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       imageUrl={article.imageUrl}
       imageAlt={`${article.title} makale kapak görseli`}
       date={effectivePublishedAt(article)}
-      updatedAt={article.updatedAt}
+      updatedAt={effectiveModifiedAt(article)}
       showAuthor
       schema={detailSchema({
         kind: "article",

@@ -2,6 +2,8 @@ import type { Article } from "@/types/content";
 import { AdminFormField, AdminImageField, hintId } from "./AdminForm";
 import styles from "./AdminForm.module.css";
 
+// No maxLength in these forms: the browser would cut pasted text without a
+// word, while the server reports a text that is too long.
 export default function ArticleFields({ article }: { article?: Article }) {
   return (
     <>
@@ -11,7 +13,6 @@ export default function ArticleFields({ article }: { article?: Article }) {
           id="title"
           name="title"
           defaultValue={article?.title}
-          maxLength={200}
           required
           className={styles.input}
         />
@@ -26,7 +27,6 @@ export default function ArticleFields({ article }: { article?: Article }) {
           name="summary"
           rows={3}
           defaultValue={article?.summary}
-          maxLength={600}
           required
           aria-describedby={hintId("summary")}
           className={styles.textarea}

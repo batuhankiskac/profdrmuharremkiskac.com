@@ -6,7 +6,7 @@
   bottom: calc(1rem + var(--mobile-bar-h, 0px));
   z-index: 40;
   width: min(440px, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 2rem - var(--mobile-bar-h, 0px) - var(--header-h));
   overflow-y: auto;
   padding: 1.25rem;
   border: 1px solid var(--color-line);
@@ -18,6 +18,7 @@
 
 .banner[aria-modal="true"] {
   z-index: 130;
+  max-height: calc(100dvh - 2rem - var(--mobile-bar-h, 0px));
 }
 
 @keyframes consent-rise {
@@ -78,7 +79,11 @@
   background: rgb(var(--color-ink-rgb) / 6%);
 }
 
+/* Always in view, also when the text above has to scroll. */
 .actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--color-surface);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
@@ -107,7 +112,10 @@
     left: 0.5rem;
     width: calc(100vw - 1rem);
     bottom: calc(0.5rem + var(--mobile-bar-h, 0px));
-    max-height: 40dvh;
+    max-height: min(
+      max(40dvh, 9rem),
+      calc(100dvh - 1rem - var(--mobile-bar-h, 0px))
+    );
     padding: 0.75rem;
   }
 
@@ -135,5 +143,31 @@
     --btn-px: 0.5rem;
     min-height: 44px;
     font-size: 0.875rem;
+  }
+}
+
+/* Fixed elements repeat on every printed page. */
+@media print {
+  .banner {
+    display: none;
+  }
+}
+
+/* No room between the header and the call bar: the banner covers the header,
+   except while the menu is open. */
+@media (max-height: 300px) {
+  .banner:not([aria-modal="true"]):not([inert]) {
+    z-index: 51;
+  }
+}
+
+/* Keyboard focus is scrolled clear of the banner. */
+:global(html):has(.banner:not([aria-modal="true"])) {
+  scroll-padding-bottom: 19rem;
+}
+
+@media (max-width: 640px) {
+  :global(html):has(.banner:not([aria-modal="true"])) {
+    scroll-padding-bottom: calc(40dvh + 6rem);
   }
 }

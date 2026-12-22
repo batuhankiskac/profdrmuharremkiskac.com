@@ -57,6 +57,12 @@ function withTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
+// The page takes the shortest period of the caches it read: an empty page from
+// the build is replaced right after its first visit, not after 300 seconds.
+const shortenBuildFallback = unstable_cache(async () => null, ["build-fallback"], {
+  revalidate: 1,
+});
+
 let warnedMissingConfig = false;
 
 async function orFallback<T>(read: () => Promise<T>, fallback: T): Promise<T> {
@@ -65,9 +71,10 @@ async function orFallback<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   } catch (error) {
     const missingConfig = isMissingFirebaseConfig(error);
     // Build sırasında Firestore hatası build'i düşürmesin; sayfa boş listeyle
-    // üretilir ve ISR en fazla REVALIDATE_SECONDS sonra yeniden üretir.
+    // üretilir ve ilk ziyaretten hemen sonra yeniden üretilir.
     const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
     if (!missingConfig && !isBuildPhase) throw error;
+    if (isBuildPhase) await shortenBuildFallback();
     if (!missingConfig) {
       console.error(
         "Build sırasında içerik okunamadı; boş liste kullanılıyor.",
@@ -238,12 +245,5 @@ export const getArticle = cache(
     // Re-check the cached full doc so a stale copy never leaks after
     // unschedule/reject.
     return article && isPublic(article, new Date()) ? article : null;
-  },
-);
-
-export const getService = cache(
-  async (id: string): Promise<Service | null> => {
-    const services = await getServices();
-    return services.find((service) => service.id === id) ?? null;
   },
 );

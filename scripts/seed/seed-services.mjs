@@ -21,6 +21,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+// A mistyped --dry-run must not write.
+const unknown = args.find((arg) => arg.startsWith("-") && arg !== "--dry-run");
+if (unknown) throw new Error(`Unknown option: ${unknown}`);
 const file = resolve(args.find((arg) => !arg.startsWith("--")) ?? resolve(here, "services-2026-12.json"));
 
 function envFileValue(key) {
@@ -90,7 +93,10 @@ async function existingServices() {
 }
 
 const existing = token ? await existingServices() : [];
-const normalize = (text) => text.trim().toLocaleLowerCase("tr-TR");
+if (!token) console.log("ACCESS_TOKEN missing: existing services are NOT checked.");
+// Titles that differ only in punctuation get the same address.
+const normalize = (text) =>
+  text.toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 let created = 0;
 let skipped = 0;
 
@@ -106,6 +112,8 @@ for (const { id, fields } of seed.docs) {
     skipped++;
     continue;
   }
+  // Later docs of the same file are checked against this one too.
+  existing.push({ id, title: fields.title, slug: fields.slug ?? "" });
   if (dryRun) {
     console.log(`would create ${collection}/${id} -> /hizmetler/${fields.slug}`);
     continue;
