@@ -34,8 +34,8 @@ export async function generateMetadata({
   const path = servicePath(service);
 
   return pageMetadata({
-    title: service.title,
-    description: excerpt(service.description),
+    title: service.seoTitle?.trim() || service.title,
+    description: service.metaDescription?.trim() || excerpt(service.description),
     path,
     image: service.imageUrl,
   });

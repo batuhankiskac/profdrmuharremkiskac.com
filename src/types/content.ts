@@ -32,6 +32,9 @@ export interface Service extends ContentBase {
   description: string;
   // Public URL segment (/hizmetler/<slug>); getServices resolves it.
   slug?: string | null;
+  // Google title/description; without them the title and an excerpt are used.
+  seoTitle?: string | null;
+  metaDescription?: string | null;
 }
 
 export interface Video extends ContentBase {

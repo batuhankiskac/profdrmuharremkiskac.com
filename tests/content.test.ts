@@ -156,6 +156,13 @@ describe("normalizer'lar", () => {
     });
   });
 
+  it("reads the optional Google title and description of a service", () => {
+    expect(
+      toService("s1", { title: "T", seoTitle: "Google", metaDescription: "Açıklama" }),
+    ).toMatchObject({ seoTitle: "Google", metaDescription: "Açıklama" });
+    expect(toService("s1", { title: "T" })).toMatchObject({ seoTitle: null, metaDescription: null });
+  });
+
   it("geçersiz YouTube kimliği olan videoyu null yapar", () => {
     const invalid = [
       "",
