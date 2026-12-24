@@ -9,6 +9,7 @@ import {
   servicePath,
 } from "@/lib/content";
 import { withCurrentLinks } from "@/lib/current-links";
+import { otherServices } from "@/lib/related";
 import { articlesForService } from "@/lib/service-match";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
@@ -53,7 +54,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const path = servicePath(service);
   const services = await getServices();
   const articles = await getArticles();
-  const related = articlesForService(service, articles, services).map(
+  const related = articlesForService(service, articles, services, 24).map(
     (article) => ({ href: articlePath(article), title: article.title }),
   );
 
@@ -78,6 +79,10 @@ export default async function ServiceDetailPage({ params }: PageProps) {
       markdown={withCurrentLinks(service.description, articles, services)}
       related={related}
       relatedTitle="Bu konudaki makaleler"
+      moreServices={otherServices(service, services).map((item) => ({
+        href: servicePath(item),
+        title: item.title,
+      }))}
     />
   );
 }

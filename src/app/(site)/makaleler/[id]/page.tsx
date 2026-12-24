@@ -12,7 +12,7 @@ import {
 } from "@/lib/content";
 import { withCurrentLinks } from "@/lib/current-links";
 import { serviceForTopic } from "@/lib/service-match";
-import { relatedArticles } from "@/lib/related";
+import { linkedArticles } from "@/lib/related";
 import { pageMetadata } from "@/lib/metadata";
 import { detailSchema } from "@/lib/schema";
 import { excerpt } from "@/lib/text";
@@ -61,7 +61,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const articles = await getArticles();
   const matched = serviceForTopic(article, services);
   const service = matched ? { href: servicePath(matched), title: matched.title } : null;
-  const related = relatedArticles(article, articles).map((item) => ({
+  const related = linkedArticles(article, articles).map((item) => ({
     href: articlePath(item),
     title: item.title,
   }));
