@@ -14,12 +14,20 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const IMAGE = `${SITE_URL}/images/profile.jpg`;
 
-export const OPENING_HOURS = {
-  "@type": "OpeningHoursSpecification",
-  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  opens: "09:00",
-  closes: "18:00",
-};
+export const OPENING_HOURS = [
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "09:30",
+    closes: "19:00",
+  },
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Saturday"],
+    opens: "10:00",
+    closes: "16:00",
+  },
+];
 
 const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   [
@@ -68,8 +76,8 @@ export const siteSchema = {
         ...contactData.addressParts,
       },
       areaServed: { "@type": "City", name: contactData.addressParts.addressRegion },
-      // Muayenehane saatleri (kardeş sitelerde görünen "Pazartesi - Cumartesi:
-      // 09:00 - 18:00" ile aynı muayenehane) ve harita bağlantısı.
+      // Muayenehane saatleri (kardeş sitelerde görünen "Pazartesi - Cuma:
+      // 09:30 - 19:00, Cumartesi: 10:00 - 16:00" ile aynı muayenehane) ve harita bağlantısı.
       openingHoursSpecification: OPENING_HOURS,
       hasMap: MAP_URL,
       // Yalnız schema.org MedicalSpecialty listesindeki değerler geçerlidir;
